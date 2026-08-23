@@ -1,0 +1,3 @@
+Generic single-database Alembic configuration for Airsoft HQ.
+
+No migration is generated until the first persisted model is introduced.

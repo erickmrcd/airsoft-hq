@@ -1,0 +1,1 @@
+"""Airsoft HQ API package."""

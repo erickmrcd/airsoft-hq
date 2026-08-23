@@ -1,0 +1,15 @@
+.git
+.github
+.env
+.venv
+**/.venv
+**/__pycache__
+**/.mypy_cache
+**/.pytest_cache
+**/.ruff_cache
+**/node_modules
+**/.nuxt
+**/.output
+**/coverage
+**/playwright-report
+**/test-results

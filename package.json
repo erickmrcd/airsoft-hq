@@ -1,0 +1,13 @@
+{
+  "name": "airsoft-hq",
+  "private": true,
+  "packageManager": "pnpm@10.22.0",
+  "scripts": {
+    "build": "pnpm --filter @airsoft-hq/web build",
+    "dev": "pnpm --filter @airsoft-hq/web dev",
+    "lint": "pnpm --filter @airsoft-hq/web lint",
+    "test": "pnpm --filter @airsoft-hq/web test:unit",
+    "test:e2e": "pnpm --filter @airsoft-hq/web test:e2e",
+    "typecheck": "pnpm --filter @airsoft-hq/web typecheck"
+  }
+}
