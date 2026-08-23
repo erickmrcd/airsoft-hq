@@ -27,6 +27,7 @@ services:
     restart: unless-stopped
     volumes:
       - ./apps/web:/workspace/apps/web
+      - /workspace/apps/web/node_modules
     healthcheck:
       test:
         - CMD

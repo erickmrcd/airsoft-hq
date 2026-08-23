@@ -31,7 +31,7 @@ Consulta [la vista general](docs/architecture/overview.md) y los
 La ruta recomendada requiere Docker Engine con Docker Compose v2. Para ejecutar
 las herramientas directamente en el host se necesita tambien:
 
-- Node.js 22.12 o posterior, pnpm 10.22
+- Node.js 22.21.1 o posterior, pnpm 10.22
 - Python 3.13 y uv 0.9
 - GNU Make, solo si se desea usar los atajos del `Makefile`
 
