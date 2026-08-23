@@ -28,9 +28,9 @@ const steps = [
 <template>
   <main>
     <section class="hero">
-      <img class="hero__image" src="/images/hero-squad.png" alt="Escuadra de airsoft avanzando por bosque mediterráneo">
+      <img class="hero__image" src="/images/hero-squad.png" alt="Escuadra de airsoft avanzando por una dehesa salmantina">
       <div class="hero__overlay" />
-      <div class="hero__coordinates">38.3452° N &nbsp; / &nbsp; 0.4810° W</div>
+      <div class="hero__coordinates">40.9701° N &nbsp; / &nbsp; 5.6635° W</div>
 
       <div class="container hero__inner">
         <div class="hero__content">
@@ -47,7 +47,7 @@ const steps = [
           <div class="hero-brief__top"><span>Próxima operación</span><b>OP-017</b></div>
           <div class="hero-brief__date"><strong>19</strong><span>OCT<br>2026</span></div>
           <div><span class="hero-brief__status">Últimas plazas</span><h2>Black Ridge</h2><p>Control de altura · Episodio I</p></div>
-          <dl><div><dt>Localización</dt><dd>Sierra del Maigmó</dd></div><div><dt>Despliegue</dt><dd>08:00 H</dd></div><div><dt>Plazas</dt><dd>18 / 96</dd></div></dl>
+          <dl><div><dt>Localización</dt><dd>Sierra de Béjar</dd></div><div><dt>Despliegue</dt><dd>08:00 H</dd></div><div><dt>Plazas</dt><dd>18 / 96</dd></div></dl>
           <span class="hero-brief__link">Ver briefing <UIcon name="i-lucide-arrow-up-right" /></span>
         </NuxtLink>
       </div>
@@ -75,7 +75,7 @@ const steps = [
       <div class="container manifesto__grid">
         <div class="manifesto__visual">
           <img src="/images/event-black-ridge.png" alt="Operadores coordinando una misión en la sierra">
-          <div class="manifesto__stamp"><strong>IOP</strong><span>Est. 2017<br>Alicante</span></div>
+          <div class="manifesto__stamp"><strong>IOP</strong><span>Est. 2017<br>Salamanca</span></div>
           <span class="manifesto__caption">Disciplina · Respeto · Inmersión</span>
         </div>
         <div class="manifesto__copy">
@@ -119,7 +119,7 @@ const steps = [
     <section class="section gallery">
       <div class="container">
         <SectionHeading eyebrow="Después de la acción" title="Historias desde el terreno" copy="Cada operación deja decisiones, equipos y momentos que merecen formar parte de la crónica IOP." link-label="Seguir en Instagram" link-to="/comunidad" />
-        <div class="gallery__grid"><figure class="gallery__large"><img src="/images/event-op-beach.png" alt="Operación de airsoft en entorno costero"><figcaption>OP: Beach · Incursión litoral</figcaption></figure><figure><img src="/images/hero-squad.png" alt="Escuadra en bosque"><figcaption>Sunday Ops · Formación</figcaption></figure><figure><img src="/images/event-black-ridge.png" alt="Briefing de escuadra"><figcaption>Black Ridge · Reconocimiento</figcaption></figure></div>
+        <div class="gallery__grid"><figure class="gallery__large"><img src="/images/event-op-beach.png" alt="Operación de airsoft junto a la ribera del Tormes"><figcaption>OP: Tormes · Incursión fluvial</figcaption></figure><figure><img src="/images/hero-squad.png" alt="Escuadra en bosque"><figcaption>Sunday Ops · Formación</figcaption></figure><figure><img src="/images/event-black-ridge.png" alt="Briefing de escuadra"><figcaption>Black Ridge · Reconocimiento</figcaption></figure></div>
       </div>
     </section>
 

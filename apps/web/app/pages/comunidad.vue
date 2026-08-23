@@ -54,8 +54,8 @@ const values = [
 
     <section id="campo" class="section field">
       <div class="container field__layout">
-        <div class="field__map grid-lines"><span class="field__north">N</span><div class="field__rings"><i /><i /><i /></div><div class="field__pin"><span><UIcon name="i-lucide-map-pin" /></span><strong>IOP FIELD</strong><small>38.3452° N / 0.4810° W</small></div><span class="field__sector">SECTOR A-04<br>ALICANTE</span></div>
-        <div class="field__copy"><span class="eyebrow">Base de operaciones</span><h2>El terreno también cuenta la historia.</h2><p>Nuestro campo principal combina bosque mediterráneo, desnivel y estructuras tácticas en un entorno preparado para partidas de distintos formatos.</p><dl><div><dt>Ubicación</dt><dd>Sierra del Maigmó, Alicante</dd></div><div><dt>Acceso</dt><dd>Vehículo · Parking habilitado</dd></div><div><dt>Servicios</dt><dd>Zona segura · Crono · Recarga</dd></div></dl><a href="#" class="button button--ghost">Abrir en Maps <UIcon name="i-lucide-navigation" /></a></div>
+        <div class="field__map grid-lines"><span class="field__north">N</span><div class="field__rings"><i /><i /><i /></div><div class="field__pin"><span><UIcon name="i-lucide-map-pin" /></span><strong>IOP FIELD</strong><small>40.9701° N / 5.6635° W</small></div><span class="field__sector">SECTOR SA-04<br>SALAMANCA</span></div>
+        <div class="field__copy"><span class="eyebrow">Base de operaciones</span><h2>El terreno también cuenta la historia.</h2><p>Nuestro campo principal combina dehesa, bosque y desnivel con estructuras tácticas en un entorno preparado para partidas de distintos formatos.</p><dl><div><dt>Ubicación</dt><dd>Sierra de Béjar, Salamanca</dd></div><div><dt>Acceso</dt><dd>Vehículo · Parking habilitado</dd></div><div><dt>Servicios</dt><dd>Zona segura · Crono · Recarga</dd></div></dl><a href="#" class="button button--ghost">Abrir en Maps <UIcon name="i-lucide-navigation" /></a></div>
       </div>
     </section>
 

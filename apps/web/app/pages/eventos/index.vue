@@ -43,7 +43,7 @@ const resetFilters = () => {
         <label><span>Tipo de evento</span><select v-model="typeFilter"><option v-for="option in typeOptions" :key="option">{{ option }}</option></select></label>
         <label><span>Nivel</span><select v-model="levelFilter"><option v-for="option in levelOptions" :key="option">{{ option }}</option></select></label>
         <label><span>Estado</span><select v-model="statusFilter"><option v-for="option in statusOptions" :key="option">{{ option }}</option></select></label>
-        <label><span>Zona / facción</span><select><option>Todas las zonas</option><option>Alicante</option><option>Murcia</option><option>Almería</option></select></label>
+        <label><span>Zona / facción</span><select><option>Toda Salamanca</option><option>Salamanca capital</option><option>Sierra de Béjar</option><option>Los Arribes</option><option>Ribera del Tormes</option></select></label>
         <button type="button" aria-label="Restablecer filtros" @click="resetFilters"><UIcon name="i-lucide-rotate-ccw" /></button>
       </div>
     </section>

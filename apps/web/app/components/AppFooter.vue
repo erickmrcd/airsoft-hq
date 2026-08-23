@@ -1,7 +1,7 @@
 <template>
   <footer class="footer">
     <div class="container footer__top">
-      <div class="footer__intro"><BrandMark /><p>Airsoft organizado con criterio, seguridad e inmersión.</p><span>Alicante · España</span></div>
+      <div class="footer__intro"><BrandMark /><p>Airsoft organizado con criterio, seguridad e inmersión.</p><span>Salamanca · España</span></div>
       <div class="footer__column"><strong>Plataforma</strong><NuxtLink to="/eventos">Eventos</NuxtLink><NuxtLink to="/comunidad">Comunidad</NuxtLink><NuxtLink to="/panel">Área de jugador</NuxtLink><NuxtLink to="/organizacion">Organización</NuxtLink></div>
       <div class="footer__column"><strong>Recursos</strong><NuxtLink to="/normativa">Normativa</NuxtLink><NuxtLink to="/alquiler">Alquiler</NuxtLink><NuxtLink to="/tienda">Tienda</NuxtLink><a href="#">Campopedia</a></div>
       <div class="footer__column"><strong>Canales oficiales</strong><a href="#">Instagram</a><a href="#">Telegram Partidas</a><a href="#">Telegram Comunidad</a><a href="#">Contacto</a></div>

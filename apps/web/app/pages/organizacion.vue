@@ -11,7 +11,7 @@ const metrics = [
 
 const eventRows = [
   { code: 'OP-017', name: 'Black Ridge', date: '19 OCT', registered: 78, capacity: 96, revenue: '2.496€', status: 'Últimas plazas', state: 'warning' },
-  { code: 'OP-018', name: 'OP: Beach', date: '08 NOV', registered: 73, capacity: 120, revenue: '1.752€', status: 'Inscripción abierta', state: 'open' },
+  { code: 'OP-018', name: 'OP: Tormes', date: '08 NOV', registered: 73, capacity: 120, revenue: '1.752€', status: 'Inscripción abierta', state: 'open' },
   { code: 'OP-019', name: 'Nightfall Ops', date: '28 NOV', registered: 0, capacity: 64, revenue: '0€', status: 'Borrador', state: 'draft' },
   { code: 'OP-020', name: 'Silent Echo', date: '13 DIC', registered: 72, capacity: 72, revenue: '2.160€', status: 'Completa', state: 'full' },
 ]
@@ -19,16 +19,16 @@ const eventRows = [
 const registrations = [
   { initials: 'AM', name: 'Alejandro Muñoz', id: 'IOP-0584', event: 'Black Ridge', faction: 'Lynx', payment: 'Pagado', docs: 'Completa' },
   { initials: 'LC', name: 'Lucía Costa', id: 'IOP-0712', event: 'Black Ridge', faction: 'Vultures', payment: 'Pendiente', docs: 'Completa' },
-  { initials: 'DR', name: 'David Ruiz', id: 'IOP-0431', event: 'OP: Beach', faction: 'Sin asignar', payment: 'Pagado', docs: 'Revisar' },
+  { initials: 'DR', name: 'David Ruiz', id: 'IOP-0431', event: 'OP: Tormes', faction: 'Sin asignar', payment: 'Pagado', docs: 'Revisar' },
   { initials: 'NB', name: 'Nuria Beltrán', id: 'IOP-0689', event: 'Black Ridge', faction: 'Lynx', payment: 'Pagado', docs: 'Completa' },
-  { initials: 'JV', name: 'Jorge Vidal', id: 'IOP-0750', event: 'OP: Beach', faction: 'Sin asignar', payment: 'Pendiente', docs: 'Pendiente' },
+  { initials: 'JV', name: 'Jorge Vidal', id: 'IOP-0750', event: 'OP: Tormes', faction: 'Sin asignar', payment: 'Pendiente', docs: 'Pendiente' },
 ]
 
 const activity = [
   { icon: 'i-lucide-user-plus', title: 'Nueva inscripción', copy: 'Alejandro Muñoz · Black Ridge', time: 'Hace 8 min' },
   { icon: 'i-lucide-credit-card', title: 'Pago confirmado', copy: 'IOP-26-8842 · 32,00€', time: 'Hace 21 min' },
   { icon: 'i-lucide-file-up', title: 'Documento recibido', copy: 'David Ruiz · Autorización', time: 'Hace 46 min' },
-  { icon: 'i-lucide-message-square', title: 'Consulta pendiente', copy: 'Pack de alquiler · OP: Beach', time: 'Hace 1 h' },
+  { icon: 'i-lucide-message-square', title: 'Consulta pendiente', copy: 'Pack de alquiler · OP: Tormes', time: 'Hace 1 h' },
 ]
 
 const bars = [54, 62, 48, 72, 67, 83, 76, 91, 86, 100, 82, 94]
