@@ -1,0 +1,73 @@
+<script setup lang="ts">
+definePageMeta({ layout: 'dashboard' })
+useSeoMeta({ title: 'Panel de jugador' })
+
+const readiness = [
+  { icon: 'i-lucide-credit-card', label: 'Pago', value: 'Confirmado', state: 'ok' },
+  { icon: 'i-lucide-file-check-2', label: 'Documentación', value: 'Completa', state: 'ok' },
+  { icon: 'i-lucide-shield', label: 'Facción', value: 'Lynx · Alfa', state: 'info' },
+  { icon: 'i-lucide-backpack', label: 'Alquiler', value: 'No solicitado', state: 'neutral' },
+]
+
+const history = [
+  { code: 'OP-014', event: 'Northern Signal', date: '18 MAY 2026', faction: 'Task Force Lynx', result: 'Completada' },
+  { code: 'OP-012', event: 'Dust Protocol', date: '02 MAR 2026', faction: 'Orion Company', result: 'Completada' },
+  { code: 'OP-009', event: 'Sunday Ops', date: '14 DIC 2025', faction: 'Equipo Verde', result: 'Completada' },
+]
+
+const tasks = [
+  { title: 'Revisar briefing final', meta: 'Disponible 16 OCT · 20:00', icon: 'i-lucide-file-lock-2', pending: true },
+  { title: 'Confirmar contacto de emergencia', meta: 'Completado · 08 AGO', icon: 'i-lucide-user-check' },
+  { title: 'Leer normativa específica', meta: 'Completado · 10 AGO', icon: 'i-lucide-book-check' },
+]
+</script>
+
+<template>
+  <main class="dashboard-page">
+    <header class="welcome"><div><span class="eyebrow">Domingo · 23 agosto</span><h1>Buenos días, Erick.</h1><p>Tu próxima operación está preparada. Quedan <strong>57 días</strong> para el despliegue.</p></div><NuxtLink to="/eventos" class="button button--ghost">Explorar eventos <UIcon name="i-lucide-arrow-up-right" /></NuxtLink></header>
+
+    <section class="player-grid">
+      <article class="next-op">
+        <img src="/images/event-black-ridge.png" alt="Operación Black Ridge"><div class="next-op__shade" /><div class="next-op__top"><span><i /> Inscripción confirmada</span><strong>OP-017</strong></div><div class="next-op__content"><span>Próximo despliegue</span><h2>Black Ridge</h2><p>Control de altura · Episodio I</p><div class="next-op__meta"><span><UIcon name="i-lucide-calendar" />19 OCT 2026</span><span><UIcon name="i-lucide-clock" />08:00 H</span><span><UIcon name="i-lucide-map-pin" />Sierra del Maigmó</span></div></div><NuxtLink to="/eventos/operacion-black-ridge">Abrir operación <UIcon name="i-lucide-arrow-up-right" /></NuxtLink>
+      </article>
+      <article class="credential"><div class="credential__top"><span>Credencial de operador</span><UIcon name="i-lucide-scan-line" /></div><div class="credential__identity"><span class="credential__avatar">EM</span><div><h2>Erick Martínez</h2><p>IOP-0640</p></div></div><dl><div><dt>Rol habitual</dt><dd>Fusilero</dd></div><div><dt>Antigüedad</dt><dd>Temporada 24/25</dd></div><div><dt>Eventos</dt><dd>12 operaciones</dd></div></dl><div class="credential__rank"><span>Nivel de perfil</span><strong>Operador verificado</strong><div><i /></div></div></article>
+    </section>
+
+    <section id="eventos" class="dashboard-section"><div class="dashboard-section__heading"><div><span>OP-017 · Estado de despliegue</span><h2>Preparación de Black Ridge</h2></div><strong>75% listo</strong></div><div class="readiness-grid"><article v-for="item in readiness" :key="item.label"><UIcon :name="item.icon" /><span>{{ item.label }}</span><strong :class="`state--${item.state}`">{{ item.value }}</strong><UIcon :name="item.state === 'ok' ? 'i-lucide-circle-check' : 'i-lucide-chevron-right'" /></article></div></section>
+
+    <section class="dashboard-columns">
+      <article id="documentos" class="panel-card tasks"><header><div><span>Lista de misión</span><h2>Antes de desplegar</h2></div><strong>2 / 3</strong></header><div class="tasks__list"><div v-for="task in tasks" :key="task.title"><span class="task-icon" :class="{ pending: task.pending }"><UIcon :name="task.icon" /></span><p><strong>{{ task.title }}</strong><small>{{ task.meta }}</small></p><UIcon :name="task.pending ? 'i-lucide-chevron-right' : 'i-lucide-check'" /></div></div><NuxtLink to="/normativa">Abrir documentación <UIcon name="i-lucide-arrow-right" /></NuxtLink></article>
+      <article id="pagos" class="panel-card payment"><header><div><span>Último movimiento</span><h2>Pago de inscripción</h2></div><UIcon name="i-lucide-receipt-text" /></header><div class="payment__amount"><strong>32,00€</strong><span>Pagado · 07 AGO 2026</span></div><dl><div><dt>Concepto</dt><dd>Black Ridge · OP-017</dd></div><div><dt>Método</dt><dd>Tarjeta ···· 2841</dd></div><div><dt>Referencia</dt><dd>IOP-26-8842</dd></div></dl><button type="button">Descargar justificante <UIcon name="i-lucide-download" /></button></article>
+    </section>
+
+    <section id="historial" class="dashboard-section history"><div class="dashboard-section__heading"><div><span>Registro de actividad</span><h2>Historial de operaciones</h2></div><button type="button">Ver archivo completo <UIcon name="i-lucide-arrow-right" /></button></div><div class="history__table"><div class="history__row history__head"><span>Código</span><span>Evento</span><span>Fecha</span><span>Facción</span><span>Estado</span></div><div v-for="item in history" :key="item.code" class="history__row"><span>{{ item.code }}</span><strong>{{ item.event }}</strong><span>{{ item.date }}</span><span>{{ item.faction }}</span><span class="history__status"><i />{{ item.result }}</span></div></div></section>
+  </main>
+</template>
+
+<style scoped>
+.dashboard-page { padding: clamp(28px, 4vw, 58px); }
+.welcome { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 38px; }
+.welcome h1 { margin: 18px 0 8px; font-family: var(--display); font-size: clamp(2.8rem, 5vw, 4.4rem); font-weight: 680; line-height: .9; text-transform: uppercase; }
+.welcome p { margin: 0; color: #7f898a; font-size: .75rem; }.welcome p strong { color: var(--olive-bright); }
+.player-grid { display: grid; grid-template-columns: 1.35fr .65fr; gap: 18px; }
+.next-op { position: relative; min-height: 470px; display: grid; align-content: space-between; overflow: hidden; border: 1px solid var(--line); padding: 28px; }
+.next-op > img, .next-op__shade { position: absolute; inset: 0; width: 100%; height: 100%; }.next-op > img { object-fit: cover; filter: saturate(.52); }.next-op__shade { background: linear-gradient(90deg, rgba(7,10,11,.94), rgba(7,10,11,.28)), linear-gradient(0deg, rgba(7,10,11,.85), transparent); }
+.next-op__top, .next-op__content, .next-op > a { position: relative; z-index: 1; }
+.next-op__top { display: flex; justify-content: space-between; color: #818c8d; font-size: .55rem; letter-spacing: .12em; text-transform: uppercase; }.next-op__top span { display: flex; align-items: center; gap: 9px; color: var(--olive-bright); }.next-op__top i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.next-op__content > span { color: #818b8c; font-size: .54rem; letter-spacing: .13em; text-transform: uppercase; }.next-op h2 { margin: 10px 0 4px; font-family: var(--display); font-size: clamp(3.6rem, 7vw, 6.3rem); font-weight: 700; line-height: .82; text-transform: uppercase; }.next-op__content > p { margin: 0; color: var(--olive-bright); font-size: .7rem; font-weight: 670; text-transform: uppercase; }
+.next-op__meta { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 26px; }.next-op__meta span { display: flex; align-items: center; gap: 7px; color: #b4bbb9; font-size: .59rem; font-weight: 650; letter-spacing: .06em; }.next-op__meta svg { color: var(--olive-bright); }
+.next-op > a { display: flex; width: fit-content; align-items: center; gap: 8px; border-bottom: 1px solid var(--olive); padding-bottom: 5px; color: var(--olive-bright); font-size: .6rem; font-weight: 720; letter-spacing: .1em; text-transform: uppercase; }
+.credential { display: grid; border: 1px solid var(--line); background: linear-gradient(145deg, #151d20, #101517); padding: 27px; }
+.credential__top { display: flex; justify-content: space-between; color: #657071; font-size: .54rem; letter-spacing: .12em; text-transform: uppercase; }.credential__top svg { color: var(--olive-bright); }
+.credential__identity { display: flex; align-items: center; gap: 16px; margin: 35px 0; }.credential__avatar { display: grid; width: 62px; height: 62px; place-items: center; border: 1px solid rgba(167,182,138,.4); background: rgba(135,147,107,.1); color: var(--olive-bright); font-family: var(--display); font-size: 1.45rem; font-weight: 700; }.credential h2 { margin: 0; font-family: var(--display); font-size: 1.65rem; text-transform: uppercase; }.credential__identity p { margin: 5px 0 0; color: #758081; font-size: .6rem; letter-spacing: .1em; }
+.credential dl { margin: 0; border-top: 1px solid var(--line); }.credential dl div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 12px 0; }.credential dt { color: #687374; font-size: .55rem; text-transform: uppercase; }.credential dd { margin: 0; color: #b9bfbd; font-size: .62rem; }
+.credential__rank { align-self: end; display: grid; gap: 7px; margin-top: 26px; }.credential__rank span { color: #667172; font-size: .51rem; text-transform: uppercase; }.credential__rank strong { color: var(--olive-bright); font-size: .65rem; }.credential__rank > div { height: 3px; background: #293234; }.credential__rank i { display: block; width: 82%; height: 100%; background: var(--olive-bright); }
+.dashboard-section { margin-top: 48px; }.dashboard-section__heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 20px; }.dashboard-section__heading span, .panel-card header span { color: #657071; font-size: .52rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }.dashboard-section__heading h2, .panel-card header h2 { margin: 8px 0 0; font-family: var(--display); font-size: 1.8rem; font-weight: 660; text-transform: uppercase; }.dashboard-section__heading > strong { color: var(--olive-bright); font-size: .65rem; letter-spacing: .08em; text-transform: uppercase; }
+.readiness-grid { display: grid; grid-template-columns: repeat(4, 1fr); }.readiness-grid article { display: grid; min-height: 145px; grid-template-columns: 1fr auto; align-content: space-between; border: 1px solid var(--line); border-right: 0; background: #101618; padding: 21px; }.readiness-grid article:last-child { border-right: 1px solid var(--line); }.readiness-grid article > svg:first-child { width: 25px; height: 25px; color: #788283; }.readiness-grid article > span { grid-column: 1 / -1; color: #687374; font-size: .52rem; letter-spacing: .1em; text-transform: uppercase; }.readiness-grid article > strong { font-size: .67rem; }.readiness-grid article > svg:last-child { width: 17px; height: 17px; }.state--ok { color: var(--success); }.state--info { color: #8fa9b2; }.state--neutral { color: #8a9495; }
+.dashboard-columns { display: grid; grid-template-columns: 1.2fr .8fr; gap: 18px; margin-top: 48px; }.panel-card { border: 1px solid var(--line); background: #101618; }.panel-card header { display: flex; min-height: 92px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 0 24px; }.panel-card header > strong { color: var(--olive-bright); font-family: var(--display); font-size: 1.3rem; }.panel-card header > svg { color: var(--olive-bright); }
+.tasks__list > div { display: grid; min-height: 76px; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; border-bottom: 1px solid var(--line); padding: 0 23px; }.task-icon { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid rgba(144,167,121,.25); background: rgba(144,167,121,.08); color: var(--success); }.task-icon.pending { border-color: rgba(208,167,95,.25); background: rgba(208,167,95,.08); color: var(--warning); }.tasks p { display: grid; gap: 4px; margin: 0; }.tasks p strong { font-size: .67rem; }.tasks p small { color: #687273; font-size: .53rem; }.tasks__list > div > svg { color: #758081; }.tasks > a { display: flex; min-height: 54px; align-items: center; justify-content: space-between; padding: 0 23px; color: var(--olive-bright); font-size: .58rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.payment { padding-bottom: 0; }.payment__amount { display: grid; gap: 5px; padding: 27px 24px; }.payment__amount strong { font-family: var(--display); font-size: 2.8rem; line-height: 1; }.payment__amount span { color: var(--success); font-size: .55rem; font-weight: 680; letter-spacing: .07em; text-transform: uppercase; }.payment dl { margin: 0; border-top: 1px solid var(--line); }.payment dl div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 12px 24px; }.payment dt { color: #687273; font-size: .53rem; text-transform: uppercase; }.payment dd { margin: 0; color: #afb6b4; font-size: .58rem; }.payment > button { display: flex; width: 100%; min-height: 54px; align-items: center; justify-content: space-between; border: 0; background: transparent; padding: 0 24px; color: var(--olive-bright); font-size: .56rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.history { margin-bottom: 30px; }.dashboard-section__heading button { display: flex; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--olive-bright); font-size: .56rem; text-transform: uppercase; }.history__table { overflow-x: auto; border: 1px solid var(--line); background: #101618; }.history__row { display: grid; min-width: 720px; min-height: 62px; grid-template-columns: .6fr 1.3fr 1fr 1.2fr 1fr; align-items: center; border-bottom: 1px solid var(--line); padding: 0 22px; color: #8d9798; font-size: .59rem; }.history__row:last-child { border-bottom: 0; }.history__head { min-height: 44px; background: #151c1f; color: #637071; font-size: .49rem; letter-spacing: .1em; text-transform: uppercase; }.history__row > strong { color: #d0d4d1; font-size: .64rem; }.history__status { display: flex; align-items: center; gap: 8px; color: var(--success); }.history__status i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+@media (max-width: 1050px) { .player-grid, .dashboard-columns { grid-template-columns: 1fr; } .readiness-grid { grid-template-columns: 1fr 1fr; } .readiness-grid article:nth-child(2) { border-right: 1px solid var(--line); } }
+@media (max-width: 620px) { .dashboard-page { padding: 28px 14px; } .welcome { align-items: stretch; flex-direction: column; } .welcome .button { width: fit-content; } .next-op { min-height: 500px; padding: 21px; } .readiness-grid { grid-template-columns: 1fr; } .readiness-grid article { border-right: 1px solid var(--line); } .dashboard-section__heading { align-items: flex-start; flex-direction: column; } }
+</style>

@@ -4,10 +4,12 @@ import { describe, expect, it } from 'vitest'
 import HomePage from '../../app/pages/index.vue'
 
 describe('home page', () => {
-  it('confirms that the development environment is ready', () => {
+  it('presents the next operations and main platform areas', () => {
     const wrapper = mount(HomePage)
 
-    expect(wrapper.text()).toContain('Airsoft HQ')
-    expect(wrapper.text()).toContain('Development environment ready.')
+    expect(wrapper.text()).toContain('Más que una partida.')
+    expect(wrapper.text()).toContain('Próxima operación')
+    expect(wrapper.text()).toContain('Todo IOP, en un solo lugar')
+    expect(wrapper.findAll('article').length).toBeGreaterThan(6)
   })
 })
