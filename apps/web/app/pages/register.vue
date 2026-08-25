@@ -26,6 +26,7 @@ const form = reactive({
   repeatPassword: '',
   privacyAccepted: false,
   marketingConsent: false,
+  firstGame: route.query.first === '1' ? true : null as boolean | null,
 })
 
 useSeoMeta({ title: 'Crear cuenta' })
@@ -81,10 +82,9 @@ async function submit() {
       password: form.password,
       privacy_accepted: true,
       marketing_consent: form.marketingConsent,
+      first_game: form.firstGame,
     })
     created.value = true
-    if (redirectPath.value)
-      setTimeout(() => navigateTo(redirectPath.value), 1200)
   }
   catch (reason) {
     const message = apiErrorMessage(reason)
@@ -97,6 +97,16 @@ async function submit() {
   finally {
     busy.value = false
   }
+}
+
+async function finishOnboarding(destination: string) {
+  if (form.firstGame) {
+    const { apiFetch } = useApi()
+    const user = await apiFetch<typeof auth.user>('/users/me/onboarding', { method: 'POST', body: { completed: true } })
+    if (user)
+      auth.setUser(user)
+  }
+  await navigateTo(destination)
 }
 </script>
 
@@ -118,9 +128,16 @@ async function submit() {
         <span class="success-icon"><UIcon name="i-lucide-check" /></span>
         <span class="eyebrow">Cuenta creada</span>
         <h2>Bienvenido, {{ auth.user?.callsign || auth.user?.alias }}</h2>
-        <p v-if="redirectPath">Tu sesión ya está iniciada. Volvemos a tu inscripción.</p>
+        <p v-if="redirectPath">Tu sesión ya está iniciada. Puedes continuar exactamente donde lo dejaste.</p>
         <p v-else>Tu perfil está listo. Puedes completar el equipamiento ahora o hacerlo más adelante.</p>
-        <NuxtLink v-if="redirectPath" :to="redirectPath" class="button button--primary">Continuar inscripción <UIcon name="i-lucide-arrow-right" /></NuxtLink>
+        <div v-if="form.firstGame" class="first-onboarding">
+          <span class="eyebrow">Tu primera partida con IOP</span>
+          <h3>Esto es lo esencial</h3>
+          <ul><li>Gafas de seguridad</li><li>Pañuelo rojo y uniformidad</li><li>Walkie</li><li>Calzado apropiado recomendado</li></ul>
+          <div class="onboarding-links"><NuxtLink to="/alquiler">Ver alquileres</NuxtLink><NuxtLink to="/camopedia">Abrir Camopedia</NuxtLink><a href="https://www.google.com/maps/place/37882+Terradillos,+Salamanca/@40.8550027,-5.555034,340m/data=!3m1!1e3!4m6!3m5!1s0xd3f3d428fda70d3:0xfec8f1975f2f9c0a!8m2!3d40.8378518!4d-5.541386" target="_blank" rel="noopener">Cómo llegar</a></div>
+          <div class="onboarding-timeline"><span>08:30 Campo</span><span>09:15 Crono</span><span>09:45 Briefing</span><span>10:00 Juego</span></div>
+        </div>
+        <button v-if="redirectPath" type="button" class="button button--primary" @click="finishOnboarding(redirectPath)">Continuar inscripción <UIcon name="i-lucide-arrow-right" /></button>
         <div v-else class="onboarding-actions">
           <NuxtLink to="/account/replicas" class="button button--primary">Añadir mi réplica</NuxtLink>
           <NuxtLink to="/account" class="button button--ghost">Ir a mi cuenta</NuxtLink>
@@ -129,6 +146,7 @@ async function submit() {
       </section>
 
       <section v-else class="register-card">
+        <BrandLogo size="small" />
         <header>
           <span>Paso único</span>
           <h2>Crear cuenta</h2>
@@ -157,6 +175,7 @@ async function submit() {
             <input v-model="form.phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+34 600 000 000" :aria-invalid="Boolean(fieldErrors.phone)">
             <em v-if="fieldErrors.phone">{{ fieldErrors.phone }}</em>
           </label>
+          <fieldset class="first-game field--full"><legend>¿Es tu primera partida de airsoft? <small>Opcional</small></legend><label><input v-model="form.firstGame" type="radio" name="firstGame" :value="true"><span>Sí, es mi primera</span></label><label><input v-model="form.firstGame" type="radio" name="firstGame" :value="false"><span>No, ya he jugado</span></label></fieldset>
           <label class="field">Contraseña
             <span class="password-field"><input v-model="form.password" name="password" :type="showPassword ? 'text' : 'password'" autocomplete="new-password" :aria-invalid="Boolean(fieldErrors.password)"><button type="button" @click="showPassword = !showPassword">{{ showPassword ? 'Ocultar' : 'Ver' }}</button></span>
             <small :class="{ ready: passwordReady }"><UIcon name="i-lucide-check" />Mínimo 8 caracteres</small>
@@ -188,6 +207,7 @@ async function submit() {
 .register-intro ul { display: grid; gap: 12px; margin: 30px 0 0; padding: 0; list-style: none; color: #a7afad; font-size: .72rem; }
 .register-intro li { display: flex; align-items: center; gap: 9px; }.register-intro li svg { color: var(--olive-bright); }
 .register-card { border: 1px solid var(--line-strong); background: rgba(15,21,23,.97); padding: clamp(24px, 4vw, 38px); backdrop-filter: blur(24px); }
+.register-card > :deep(.brand-logo) { margin-bottom: 24px; }
 .register-card header > span { color: var(--olive-bright); font-size: .58rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
 .register-card h2 { margin: 9px 0; font-family: var(--display); font-size: clamp(2.4rem, 5vw, 3.2rem); line-height: .95; text-transform: uppercase; }
 .register-card header p,.success-card > p { margin: 0; color: #7e8989; font-size: .74rem; line-height: 1.55; }
@@ -198,6 +218,8 @@ form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; margin-top
 .consents { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; }.consents label { display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 9px; color: #899292; font-size: .62rem; line-height: 1.45; }.consents input { width: 18px; height: 18px; accent-color: var(--olive-bright); }.consents a,.register-card footer a { color: var(--olive-bright); }.consents b { font-weight: 700; color: #bbc2c0; }
 form > .button { min-height: 55px; }.form-error { margin: 0; color: #e7a49b; font-size: .66rem; }.register-card footer { margin-top: 21px; border-top: 1px solid var(--line); padding-top: 17px; color: #737d7d; font-size: .64rem; text-align: center; }
 .success-card { display: grid; justify-items: start; gap: 15px; }.success-card h2 { margin: 3px 0; }.success-icon { display: grid; width: 58px; height: 58px; place-items: center; border: 1px solid rgba(167,182,138,.5); background: rgba(135,147,107,.13); color: var(--olive-bright); font-size: 1.5rem; }.success-card > .button { width: 100%; margin-top: 8px; }.onboarding-actions { display: grid; width: 100%; gap: 9px; margin-top: 8px; }.onboarding-actions > a:last-child { padding: 8px; color: #7f8989; font-size: .62rem; text-align: center; }
+.first-game { display: flex; min-width: 0; flex-wrap: wrap; gap: 8px; margin: 0; border: 0; padding: 0; }.first-game legend { width: 100%; margin-bottom: 2px; color: #aeb5b3; font-size: .68rem; font-weight: 650; }.first-game legend small { color: #687373; }.first-game label { min-height: 46px; display: flex; flex: 1; align-items: center; gap: 8px; border: 1px solid var(--line); background: #0a0f11; padding: 0 13px; color: #9ca5a4; font-size: .64rem; }.first-game input { accent-color: var(--olive-bright); }
+.first-onboarding { width: 100%; border: 1px solid rgba(167,182,138,.3); background: rgba(135,147,107,.07); padding: 20px; }.first-onboarding h3 { margin: 9px 0 12px; font-family: var(--display); font-size: 1.8rem; text-transform: uppercase; }.first-onboarding ul { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; padding-left: 20px; color: #a7afad; font-size: .65rem; }.onboarding-links,.onboarding-timeline { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }.onboarding-links a,.onboarding-timeline span { min-height: 40px; display: inline-flex; align-items: center; border: 1px solid var(--line); padding: 0 10px; color: var(--olive-bright); font-size: .58rem; }.onboarding-timeline span { color: #aeb5b3; }
 @media (max-width: 980px) { .register-shell { grid-template-columns: 1fr; }.register-intro { display: none; }.register-card { width: min(100%, 680px); margin: auto; } }
 @media (max-width: 560px) { .register-page { align-items: start; padding: 104px 0 34px; }.register-shell { width: 100%; }.register-card { border-right: 0; border-left: 0; padding: 25px 20px; } form { grid-template-columns: 1fr; gap: 15px; }.field--full { grid-column: auto; }.register-card h2 { font-size: 2.45rem; } }
 </style>

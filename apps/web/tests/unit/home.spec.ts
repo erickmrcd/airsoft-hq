@@ -30,7 +30,7 @@ describe('home page', () => {
     const wrapper = await mountSuspended(HomePage)
     await vi.waitFor(() => expect(wrapper.text()).toContain('Partida Terradillos'))
 
-    expect(wrapper.text()).toContain('Tu próxima partida empieza aquí.')
+    expect(wrapper.text()).toContain('Airsoft. Organización. Inmersión. Comunidad.')
     expect(wrapper.text()).toContain('Terradillos 2.0')
     expect(wrapper.text()).toContain('Mata Mata')
     expect(wrapper.text()).toContain('Pago en efectivo')

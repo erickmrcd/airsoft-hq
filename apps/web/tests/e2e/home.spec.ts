@@ -4,7 +4,7 @@ test('renders the mobile-first landing and main navigation', async ({ page }) =>
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
 
-  await expect(page.getByRole('heading', { name: /Tu próxima partida empieza aquí/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Airsoft\. Organización\. Inmersión\. Comunidad\./i })).toBeVisible()
   await expect(page.getByText('Pago en efectivo', { exact: false }).first()).toBeVisible()
   await expect(page.locator('.mobile-tabs')).toBeVisible()
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
@@ -39,7 +39,7 @@ test('new player creates an account and resumes the match registration on mobile
   await page.locator('input[name="privacy"]').check()
   await page.getByRole('button', { name: 'Crear mi cuenta' }).click()
   await expect(page.getByRole('heading', { name: new RegExp(`Bienvenido, ${callsign}`) })).toBeVisible()
-  await page.getByRole('link', { name: /Continuar inscripción/i }).click()
+  await page.getByRole('button', { name: /Continuar inscripción/i }).click()
 
   await expect(page.getByRole('heading', { name: new RegExp(`Vamos a apuntarte, ${callsign}`) })).toBeVisible()
   await page.reload()
@@ -47,6 +47,8 @@ test('new player creates an account and resumes the match registration on mobile
   await page.getByRole('button', { name: 'Continuar', exact: true }).click()
   await page.getByRole('button', { name: /Woodland/i }).first().click()
   await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+  await expect(page.getByRole('button', { name: /Fusilero/i })).toBeVisible()
   await page.getByRole('button', { name: 'Continuar', exact: true }).click()
   await expect(page.getByRole('button', { name: /Decidiré en el campo/i })).toBeVisible()
   await page.getByRole('button', { name: 'Continuar', exact: true }).click()
@@ -74,7 +76,8 @@ test('player completes and cancels a standard registration from mobile', async (
   await expect(page.getByRole('heading', { name: /Vamos a apuntarte, Ghost/i })).toBeVisible()
   await page.getByRole('button', { name: 'Continuar', exact: true }).click()
   await page.getByRole('button', { name: /Woodland/i }).first().click()
-  await expect(page.getByText(/te recomendamos/i)).toBeVisible()
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+  await expect(page.getByText(/Te corresponde Bando Boscoso/i)).toBeVisible()
   await page.getByRole('button', { name: 'Continuar', exact: true }).click()
   await expect(page.getByRole('button', { name: /Fusilero/i })).toBeVisible()
   await page.getByRole('button', { name: 'Continuar', exact: true }).click()
@@ -143,7 +146,7 @@ for (const viewport of [
 ]) {
   test(`keeps public routes free of horizontal overflow at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport)
-    for (const route of ['/', '/eventos', '/alquiler', '/comunidad', '/normativa', '/register']) {
+    for (const route of ['/', '/eventos', '/camopedia', '/rules', '/equipment', '/galeria', '/alquiler', '/register']) {
       await page.goto(route)
       await expect(page.locator('main')).toBeVisible()
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)

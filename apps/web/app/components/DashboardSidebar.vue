@@ -5,14 +5,26 @@ const open = ref(false)
 
 const playerNav = [
   { label: 'Mi cuenta', to: '/account', icon: 'i-lucide-layout-dashboard' },
+  { label: 'Mis partidas', to: '/account', icon: 'i-lucide-clipboard-check' },
   { label: 'Mis réplicas', to: '/account/replicas', icon: 'i-lucide-package' },
+  { label: 'Camopedia', to: '/camopedia', icon: 'i-lucide-library' },
   { label: 'Buscar partida', to: '/eventos', icon: 'i-lucide-calendar-days' },
 ]
 
 const adminNav = [
-  { label: 'Partida de hoy', to: '/admin/today', icon: 'i-lucide-layout-dashboard' },
+  { label: 'Hoy', to: '/admin/today', icon: 'i-lucide-layout-dashboard' },
   { label: 'Partidas', to: '/admin/matches', icon: 'i-lucide-calendar-range' },
+  { label: 'Inscripciones', to: '/admin/operations#registrations', icon: 'i-lucide-clipboard-check' },
   { label: 'Jugadores', to: '/admin/users', icon: 'i-lucide-users' },
+  { label: 'Bandos', to: '/admin/operations#sides', icon: 'i-lucide-flag' },
+  { label: 'Escuadras', to: '/admin/operations#squads', icon: 'i-lucide-users' },
+  { label: 'Crono', to: '/admin/operations#chrono', icon: 'i-lucide-gauge' },
+  { label: 'Alquileres', to: '/admin/operations#rentals', icon: 'i-lucide-package-check' },
+  { label: 'Feedback', to: '/admin/insights', icon: 'i-lucide-message-square' },
+  { label: 'Camopedia', to: '/camopedia', icon: 'i-lucide-library' },
+  { label: 'Normativa', to: '/rules', icon: 'i-lucide-book-check' },
+  { label: 'Galerías', to: '/galeria', icon: 'i-lucide-images' },
+  { label: 'Configuración', to: '/admin/operations#config', icon: 'i-lucide-sliders-horizontal' },
 ]
 
 const navigation = computed(() => props.mode === 'admin' ? adminNav : playerNav)
@@ -27,7 +39,7 @@ watch(() => route.fullPath, () => { open.value = false })
 <template>
   <button class="sidebar-toggle" type="button" :aria-expanded="open" aria-label="Abrir navegación del panel" @click="open = !open"><UIcon :name="open ? 'i-lucide-x' : 'i-lucide-menu'" /></button>
   <aside class="sidebar" :class="{ 'sidebar--open': open }">
-    <div class="sidebar__brand"><BrandMark /><span>{{ mode === 'admin' ? 'OPS CONTROL' : 'PLAYER OS' }}</span></div>
+    <div class="sidebar__brand"><BrandLogo size="small" /><span>{{ mode === 'admin' ? 'OPS CONTROL' : 'PLAYER OS' }}</span></div>
     <div class="sidebar__season"><span>Temporada activa</span><strong>26 / 27</strong><i /></div>
     <nav aria-label="Navegación del panel"><span class="sidebar__label">{{ mode === 'admin' ? 'Organización' : 'Mi área' }}</span><NuxtLink v-for="item in navigation" :key="item.label" :to="item.to" :class="{ active: isActive(item.to) }"><UIcon :name="item.icon" /><span>{{ item.label }}</span><UIcon name="i-lucide-chevron-right" /></NuxtLink></nav>
     <div class="sidebar__switch"><span>Vista actual</span><NuxtLink :to="mode === 'admin' ? '/account' : '/admin/today'"><UIcon :name="mode === 'admin' ? 'i-lucide-user-round' : 'i-lucide-shield-cog'" />{{ mode === 'admin' ? 'Vista de jugador' : 'Modo organización' }}</NuxtLink></div>
@@ -38,15 +50,16 @@ watch(() => route.fullPath, () => { open.value = false })
 
 <style scoped>
 .sidebar { position: fixed; z-index: 60; top: 0; bottom: 0; left: 0; display: flex; width: 270px; flex-direction: column; border-right: 1px solid var(--line); background: #0a0e0f; }
-.sidebar__brand { display: flex; min-height: 84px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 0 23px; }
+.sidebar__brand { display: flex; min-height: 84px; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); padding: 0 18px; }
+.sidebar__brand :deep(.brand-logo) { width: 132px; }
 .sidebar__brand > span { border: 1px solid rgba(167,182,138,.25); padding: 5px 7px; color: var(--olive-bright); font-size: .47rem; font-weight: 750; letter-spacing: .12em; }
 .sidebar__season { position: relative; display: grid; gap: 5px; margin: 22px; border: 1px solid var(--line); background: #101618; padding: 15px; }
 .sidebar__season span, .sidebar__label, .sidebar__switch > span { color: #616c6d; font-size: .5rem; font-weight: 720; letter-spacing: .14em; text-transform: uppercase; }
 .sidebar__season strong { font-family: var(--display); font-size: 1.25rem; letter-spacing: .08em; }
 .sidebar__season i { position: absolute; top: 16px; right: 16px; width: 7px; height: 7px; border-radius: 50%; background: var(--olive-bright); box-shadow: 0 0 0 5px rgba(167,182,138,.08); }
-.sidebar nav { display: grid; gap: 4px; padding: 3px 13px; }
+.sidebar nav { display: grid; overflow-y: auto; gap: 3px; padding: 3px 13px 18px; }
 .sidebar__label { margin: 0 10px 8px; }
-.sidebar nav a { display: grid; min-height: 45px; grid-template-columns: 20px 1fr 14px; align-items: center; gap: 10px; border-left: 2px solid transparent; padding: 0 12px; color: #879091; font-size: .68rem; font-weight: 620; transition: 150ms ease; }
+.sidebar nav a { display: grid; min-height: 40px; grid-template-columns: 20px 1fr 14px; align-items: center; gap: 10px; border-left: 2px solid transparent; padding: 0 12px; color: #879091; font-size: .64rem; font-weight: 620; transition: 150ms ease; }
 .sidebar nav a > svg:first-child { color: #687273; }
 .sidebar nav a > svg:last-child { width: 13px; height: 13px; opacity: 0; }
 .sidebar nav a:hover, .sidebar nav a.active { border-left-color: var(--olive-bright); background: rgba(135,147,107,.09); color: #e0e2de; }

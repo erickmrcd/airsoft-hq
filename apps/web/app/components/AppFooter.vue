@@ -1,12 +1,12 @@
 <template>
   <footer class="footer">
     <div class="container footer__top">
-      <div class="footer__intro"><BrandMark /><p>Partidas de airsoft organizadas con criterio, seguridad y facilidad.</p><span>Terradillos 2.0 · Salamanca</span></div>
+      <div class="footer__intro"><BrandLogo size="small" /><p>Airsoft, organización, inmersión y comunidad.</p><span>Terradillos 2.0 · Salamanca</span></div>
       <div class="footer__column"><strong>Plataforma</strong><NuxtLink to="/eventos">Partidas</NuxtLink><NuxtLink to="/account">Mi cuenta</NuxtLink><NuxtLink to="/account/replicas">Mis réplicas</NuxtLink><NuxtLink to="/admin/today">Organización</NuxtLink></div>
-      <div class="footer__column"><strong>Antes de jugar</strong><NuxtLink to="/normativa">Normativa</NuxtLink><NuxtLink to="/alquiler">Alquiler</NuxtLink><NuxtLink to="/comunidad#campo">Cómo llegar</NuxtLink><a href="mailto:organizer@iberianops.demo">Contacto</a></div>
+      <div class="footer__column"><strong>Antes de jugar</strong><NuxtLink to="/rules">Normativa</NuxtLink><NuxtLink to="/camopedia">Camopedia</NuxtLink><NuxtLink to="/equipment">Equipamiento</NuxtLink><NuxtLink to="/alquiler">Alquiler</NuxtLink></div>
       <div class="footer__column"><strong>Importante</strong><span>No almacenamos documentación identificativa.</span><span>Pago en efectivo en el campo.</span><span>Protección ocular obligatoria.</span></div>
     </div>
-    <div class="container footer__bottom"><span>© 2026 Iberian Ops Project</span><span>Juega seguro. Juega limpio. Juega en equipo.</span><div><NuxtLink to="/privacidad">Privacidad</NuxtLink><NuxtLink to="/normativa">Legal</NuxtLink></div></div>
+    <div class="container footer__bottom"><span>© 2026 Iberian Ops Project</span><span>Juega seguro. Juega limpio. Juega en equipo.</span><div><NuxtLink to="/privacidad">Privacidad</NuxtLink><NuxtLink to="/rules">Legal</NuxtLink></div></div>
   </footer>
 </template>
 

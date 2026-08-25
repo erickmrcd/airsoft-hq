@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from app.core.config import get_settings
 from app.core.database import Base, async_session_factory, engine
 from app.modules.platform import models as platform_models  # noqa: F401
+from app.modules.platform.extended_router import router as extended_router
 from app.modules.platform.router import router as platform_router
 from app.modules.platform.seed import seed_demo
 
@@ -45,6 +46,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(platform_router)
+app.include_router(extended_router)
 
 
 @app.get("/api/v1/health", response_model=HealthResponse, tags=["technical"])

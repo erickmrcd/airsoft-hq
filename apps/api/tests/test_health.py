@@ -293,3 +293,108 @@ def test_organizer_can_create_edit_and_cancel_a_match() -> None:
         )
         assert cancelled.status_code == 200
         assert cancelled.json()["status"] == "CANCELLED"
+
+
+def test_community_operations_waitlist_and_continuous_improvement_flow() -> None:
+    with TestClient(app) as client:
+        rules = client.get("/api/v1/role-rules")
+        assert rules.status_code == 200
+        assert [(row["role"], row["max_joules"], row["minimum_distance_m"]) for row in rules.json()] == [
+            ("SECUNDARIA", 0.84, 0),
+            ("FUSILERO", 1.14, 5),
+            ("APOYO", 1.49, 15),
+            ("DMR", 1.88, 20),
+            ("SNIPER", 2.81, 30),
+        ]
+
+        camouflages = client.get("/api/v1/camouflages").json()
+        assert len([row for row in camouflages if row["side"] == "BOSCOSO"]) == 17
+        assert len([row for row in camouflages if row["side"] == "ARIDO"]) == 19
+        assert {row["name"] for row in camouflages} >= {
+            "Multicam Tropic",
+            "MARPAT WL",
+            "A-TACS AU",
+            "Chocolate Chip",
+        }
+
+        rentals = client.get("/api/v1/rentals/platforms").json()
+        assert rentals[0]["configuration_complete"] is True
+        assert rentals[0]["contents"] == [
+            "Réplica",
+            "Correa",
+            "4 cargadores Mid-Cap",
+            "Batería LiPo 11,1 V",
+            "1000 BBs",
+            "Tico-tico",
+            "Chest rig",
+            "Pañuelo rojo",
+            "Gafas",
+            "Máscara de rejilla",
+        ]
+        assert rentals[2]["configuration_complete"] is False
+
+        player_login = client.post(
+            "/api/v1/auth/login",
+            json={"email": "player@iberianops.demo", "password": "IopDemo2026!"},
+        ).json()
+        player_headers = {"Authorization": f"Bearer {player_login['access_token']}"}
+        registrations = client.get("/api/v1/registrations/me", headers=player_headers).json()
+
+        scripted = next(row for row in registrations if row["match"]["slug"] == "operation-broken-signal")
+        assert scripted["squad"]["name"].startswith("Escuadra")
+        assert scripted["objectives"]
+        assert scripted["briefing_read_at"] is None
+        briefing = client.post(
+            f"/api/v1/registrations/{scripted['id']}/briefing/read", headers=player_headers
+        )
+        assert briefing.status_code == 200
+        assert briefing.json()["read_count"] == 24
+
+        finished = next(row for row in registrations if row["match"]["status"] == "FINISHED")
+        assert finished["feedback_submitted"] is False
+        feedback = client.post(
+            f"/api/v1/matches/{finished['match_id']}/feedback",
+            headers=player_headers,
+            json={
+                "rating": 5,
+                "objectives_clear": "YES",
+                "balanced": True,
+                "organization": "YES",
+                "would_return": True,
+                "comment": "Flujo de feedback verificado desde la prueba de integración.",
+            },
+        )
+        assert feedback.status_code == 200
+
+        waiting_login = client.post(
+            "/api/v1/auth/login",
+            json={"email": "jugador28@iop.demo", "password": "IopDemo2026!"},
+        ).json()
+        waiting_headers = {"Authorization": f"Bearer {waiting_login['access_token']}"}
+        waitlist = client.get("/api/v1/waitlist/me", headers=waiting_headers).json()
+        assert waitlist[0]["status"] == "WAITING"
+        full_registration = next(
+            row for row in registrations if row["match"]["slug"] == "jornada-lista-espera-demo"
+        )
+        cancelled = client.post(
+            f"/api/v1/registrations/{full_registration['id']}/cancel", headers=player_headers
+        )
+        assert cancelled.status_code == 200
+        promoted = client.get("/api/v1/waitlist/me", headers=waiting_headers).json()[0]
+        assert promoted["status"] == "PROMOTED"
+        assert promoted["promoted_registration_id"] is not None
+        notifications = client.get("/api/v1/notifications/me", headers=waiting_headers).json()
+        assert notifications[0]["kind"] == "WAITLIST_PROMOTED"
+
+        organizer_login = client.post(
+            "/api/v1/auth/login",
+            json={"email": "organizer@iberianops.demo", "password": "IopDemo2026!"},
+        ).json()
+        organizer_headers = {"Authorization": f"Bearer {organizer_login['access_token']}"}
+        insights = client.get("/api/v1/admin/insights", headers=organizer_headers)
+        assert insights.status_code == 200
+        assert insights.json()["community"]["feedback_responses"] >= 23
+
+        aar = client.get(f"/api/v1/matches/{finished['match']['slug']}/aar")
+        assert aar.status_code == 200
+        assert aar.json()["summary"]

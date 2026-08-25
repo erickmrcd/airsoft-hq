@@ -14,18 +14,25 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.platform.models import (
     AttendanceIncident,
     AuditLog,
+    BriefingAcknowledgement,
     Camouflage,
+    ChronoCheck,
+    DemoNotification,
     GameField,
     GameMode,
     Match,
+    MatchFeedback,
     MatchGameMode,
+    MatchObjective,
     MatchRoleQuota,
     Registration,
     RentalPlatform,
     RentalRequest,
     Replica,
+    Squad,
     Team,
     User,
+    WaitlistEntry,
     utcnow,
 )
 from app.modules.platform.schemas import (
@@ -34,6 +41,7 @@ from app.modules.platform.schemas import (
     LoginRequest,
     MatchInput,
     MatchStatusInput,
+    OnboardingInput,
     ProfileInput,
     RegisterInput,
     RegistrationInput,
@@ -61,6 +69,7 @@ def user_payload(user: User, *, private: bool = True) -> dict[str, Any]:
         "role": user.role,
         "games_played": user.games_played,
         "avatar_url": user.avatar_url,
+        "created_at": user.created_at.isoformat(),
     }
     if private:
         data.update(
@@ -74,6 +83,10 @@ def user_payload(user: User, *, private: bool = True) -> dict[str, Any]:
                 "marketing_consent": user.marketing_consent,
                 "email_verified": user.email_verified,
                 "is_active": user.is_active,
+                "first_game": user.first_game,
+                "onboarding_completed_at": user.onboarding_completed_at.isoformat()
+                if user.onboarding_completed_at
+                else None,
             }
         )
     return data
@@ -152,6 +165,9 @@ async def match_payload(session: AsyncSession, match: Match) -> dict[str, Any]:
         "specific_rules": match.specific_rules,
         "date": match.date.isoformat(),
         "start_time": match.start_time.strftime("%H:%M"),
+        "field_open_time": match.field_open_time.strftime("%H:%M"),
+        "chrono_start_time": match.chrono_start_time.strftime("%H:%M"),
+        "briefing_time": match.briefing_time.strftime("%H:%M"),
         "expected_end_time": match.expected_end_time.strftime("%H:%M"),
         "capacity": match.capacity,
         "registered": registered or 0,
@@ -161,6 +177,9 @@ async def match_payload(session: AsyncSession, match: Match) -> dict[str, Any]:
         "cover_image": match.cover_image,
         "registration_deadline": match.registration_deadline.isoformat(),
         "cancellation_deadline": match.cancellation_deadline.isoformat(),
+        "phases": match.phases,
+        "documents": match.documents,
+        "aar_published": match.aar_published,
         "field": {
             "id": field.id,
             "name": field.name,
@@ -223,6 +242,44 @@ async def registration_payload(
     rental_platform = (
         await session.get(RentalPlatform, rental_request.platform_id) if rental_request else None
     )
+    squad = await session.get(Squad, registration.squad_id) if registration.squad_id else None
+    squad_leader = (
+        await session.get(User, squad.leader_user_id) if squad and squad.leader_user_id else None
+    )
+    objectives = (
+        await session.scalars(
+            select(MatchObjective)
+            .where(
+                MatchObjective.match_id == registration.match_id,
+                or_(
+                    MatchObjective.squad_id == registration.squad_id,
+                    MatchObjective.side_id == registration.team_id,
+                    MatchObjective.squad_id.is_(None) & MatchObjective.side_id.is_(None),
+                ),
+            )
+            .order_by(MatchObjective.order)
+        )
+    ).all()
+    briefing_read = await session.scalar(
+        select(BriefingAcknowledgement).where(
+            BriefingAcknowledgement.match_id == registration.match_id,
+            BriefingAcknowledgement.user_id == registration.user_id,
+        )
+    )
+    chrono = await session.scalar(
+        select(ChronoCheck)
+        .where(
+            ChronoCheck.match_id == registration.match_id,
+            ChronoCheck.user_id == registration.user_id,
+        )
+        .order_by(ChronoCheck.checked_at.desc())
+    )
+    feedback = await session.scalar(
+        select(MatchFeedback).where(
+            MatchFeedback.match_id == registration.match_id,
+            MatchFeedback.user_id == registration.user_id,
+        )
+    )
     incidents = (
         await session.scalars(
             select(AttendanceIncident)
@@ -248,7 +305,17 @@ async def registration_payload(
             "slug": match.slug,
             "date": match.date.isoformat(),
             "start_time": match.start_time.strftime("%H:%M"),
+            "field_open_time": match.field_open_time.strftime("%H:%M"),
+            "chrono_start_time": match.chrono_start_time.strftime("%H:%M"),
+            "briefing_time": match.briefing_time.strftime("%H:%M"),
+            "expected_end_time": match.expected_end_time.strftime("%H:%M"),
             "price": float(match.price),
+            "type": match.type,
+            "status": match.status,
+            "briefing": match.briefing,
+            "story": match.story,
+            "specific_rules": match.specific_rules,
+            "documents": match.documents,
             "field_name": field.name if field else "Terradillos 2.0",
             "field_locality": field.locality if field else "Terradillos, Salamanca",
             "google_maps_url": field.google_maps_url if field else None,
@@ -260,6 +327,36 @@ async def registration_payload(
         "team": {"id": team.id, "name": team.name, "slug": team.slug} if team else None,
         "camouflage": {"id": camouflage.id, "name": camouflage.name} if camouflage else None,
         "role": registration.role,
+        "squad": {
+            "id": squad.id,
+            "name": squad.name,
+            "leader": user_payload(squad_leader, private=False) if squad_leader else None,
+        }
+        if squad
+        else None,
+        "objectives": [
+            {
+                "id": objective.id,
+                "title": objective.title,
+                "description": objective.description,
+                "status": objective.status,
+                "order": objective.order,
+            }
+            for objective in objectives
+        ],
+        "briefing_read_at": briefing_read.read_at.isoformat() if briefing_read else None,
+        "feedback_submitted": feedback is not None,
+        "chrono": {
+            "id": chrono.id,
+            "role": chrono.role,
+            "measured_joules": float(chrono.measured_joules),
+            "measured_fps": chrono.measured_fps,
+            "bb_weight": float(chrono.bb_weight) if chrono.bb_weight is not None else None,
+            "status": chrono.status,
+            "checked_at": chrono.checked_at.isoformat(),
+        }
+        if chrono
+        else None,
         "replica": replica_payload(replica) if replica else None,
         "status": registration.status,
         "payment_status": registration.payment_status,
@@ -330,6 +427,7 @@ async def register_player(data: RegisterInput, session: Session) -> dict[str, An
         privacy_accepted_at=utcnow(),
         is_active=True,
         email_verified=False,
+        first_game=data.first_game,
         games_played=0,
     )
     session.add(user)
@@ -393,6 +491,8 @@ async def update_profile(data: ProfileInput, user: CurrentUser, session: Session
     user.first_name = data.first_name
     user.last_name = data.last_name
     user.phone = data.phone
+    if "first_game" in data.model_fields_set:
+        user.first_game = data.first_game
     user.updated_at = utcnow()
     try:
         await session.commit()
@@ -400,6 +500,15 @@ async def update_profile(data: ProfileInput, user: CurrentUser, session: Session
         await session.rollback()
         raise HTTPException(status_code=409, detail="Este alias ya está en uso.") from exc
     await session.refresh(user)
+    return user_payload(user)
+
+
+@router.post("/users/me/onboarding", tags=["users"])
+async def complete_onboarding(
+    data: OnboardingInput, user: CurrentUser, session: Session
+) -> dict[str, Any]:
+    user.onboarding_completed_at = utcnow() if data.completed else None
+    await session.commit()
     return user_payload(user)
 
 
@@ -453,13 +562,19 @@ async def game_modes(session: Session) -> list[dict[str, Any]]:
 async def camouflages(session: Session) -> list[dict[str, Any]]:
     teams = {team.id: team for team in (await session.scalars(select(Team))).all()}
     rows = (
-        await session.scalars(select(Camouflage).order_by(Camouflage.family, Camouflage.name))
+        await session.scalars(
+            select(Camouflage)
+            .where(Camouflage.active.is_(True))
+            .order_by(Camouflage.side, Camouflage.name)
+        )
     ).all()
     return [
         {
             "id": row.id,
             "name": row.name,
             "family": row.family,
+            "side": row.side,
+            "active": row.active,
             "description": row.description,
             "image_url": row.image_url,
             "recommended_team": {
@@ -484,6 +599,8 @@ async def rental_platforms(session: Session) -> list[dict[str, Any]]:
             "units_available": row.units_available,
             "status": row.status,
             "notes": row.notes,
+            "contents": [item.strip() for item in row.contents.split("|") if item.strip()],
+            "configuration_complete": row.configuration_complete,
         }
         for row in rows
     ]
@@ -618,7 +735,11 @@ async def register(
     await session.flush()
     if data.rental_needed:
         platform = await session.get(RentalPlatform, data.rental_platform_id)
-        if platform is None or platform.status != "AVAILABLE":
+        if (
+            platform is None
+            or platform.status != "AVAILABLE"
+            or not platform.configuration_complete
+        ):
             raise HTTPException(
                 status_code=409, detail="La plataforma de alquiler no está disponible"
             )
@@ -633,6 +754,130 @@ async def register(
     await session.commit()
     await session.refresh(registration)
     return await registration_payload(session, registration)
+
+
+@router.post("/matches/{match_id}/waitlist", status_code=status.HTTP_201_CREATED, tags=["waitlist"])
+async def join_waitlist(
+    match_id: int, data: RegistrationInput, user: CurrentUser, session: Session
+) -> dict[str, Any]:
+    match = await session.get(Match, match_id)
+    if match is None or match.status not in {"REGISTRATION_OPEN", "FULL"}:
+        raise HTTPException(status_code=409, detail="La lista de espera no está abierta")
+    count = await session.scalar(
+        select(func.count(Registration.id)).where(
+            Registration.match_id == match.id,
+            Registration.status.in_(ACTIVE_REGISTRATION_STATES),
+        )
+    )
+    if (count or 0) < match.capacity:
+        raise HTTPException(status_code=409, detail="Aún quedan plazas; confirma tu inscripción")
+    existing_registration = await session.scalar(
+        select(Registration.id).where(
+            Registration.match_id == match.id,
+            Registration.user_id == user.id,
+            Registration.status.in_(ACTIVE_REGISTRATION_STATES),
+        )
+    )
+    if existing_registration:
+        raise HTTPException(status_code=409, detail="Ya tienes plaza en esta partida")
+    existing = await session.scalar(
+        select(WaitlistEntry).where(
+            WaitlistEntry.match_id == match.id,
+            WaitlistEntry.user_id == user.id,
+        )
+    )
+    if existing and existing.status == "WAITING":
+        raise HTTPException(status_code=409, detail="Ya estás en la lista de espera")
+    camouflage = await session.get(Camouflage, data.camouflage_id)
+    if camouflage is None:
+        raise HTTPException(status_code=422, detail="Selecciona una uniformidad válida")
+    team_id = data.team_id or camouflage.recommended_team_id
+    if await session.get(Team, team_id) is None:
+        raise HTTPException(status_code=422, detail="Bando no válido")
+    if data.replica_id:
+        replica = await session.get(Replica, data.replica_id)
+        if replica is None or replica.user_id != user.id:
+            raise HTTPException(status_code=422, detail="Réplica no válida")
+    if data.rental_needed and not data.rental_platform_id:
+        raise HTTPException(status_code=422, detail="Selecciona una plataforma de alquiler")
+    if data.rental_needed:
+        platform = await session.get(RentalPlatform, data.rental_platform_id)
+        if (
+            platform is None
+            or platform.status != "AVAILABLE"
+            or not platform.configuration_complete
+        ):
+            raise HTTPException(
+                status_code=409, detail="La plataforma de alquiler no está disponible"
+            )
+    entry = existing or WaitlistEntry(user_id=user.id, match_id=match.id)
+    entry.camouflage_id = camouflage.id
+    entry.team_id = team_id
+    entry.role = data.role
+    entry.replica_id = data.replica_id
+    entry.rental_needed = data.rental_needed
+    entry.rental_platform_id = data.rental_platform_id
+    entry.rental_birth_date = data.rental_birth_date
+    entry.rental_notes = data.rental_notes
+    entry.notes = data.notes
+    entry.status = "WAITING"
+    entry.promoted_registration_id = None
+    entry.promoted_at = None
+    session.add(entry)
+    await session.commit()
+    await session.refresh(entry)
+    position = await session.scalar(
+        select(func.count(WaitlistEntry.id)).where(
+            WaitlistEntry.match_id == match.id,
+            WaitlistEntry.status == "WAITING",
+            WaitlistEntry.created_at <= entry.created_at,
+        )
+    )
+    return {
+        "id": entry.id,
+        "match_id": match.id,
+        "match_title": match.title,
+        "status": entry.status,
+        "position": position or 1,
+        "created_at": entry.created_at.isoformat(),
+    }
+
+
+@router.get("/waitlist/me", tags=["waitlist"])
+async def my_waitlist(user: CurrentUser, session: Session) -> list[dict[str, Any]]:
+    rows = (
+        await session.scalars(
+            select(WaitlistEntry)
+            .where(WaitlistEntry.user_id == user.id)
+            .order_by(WaitlistEntry.created_at.desc())
+        )
+    ).all()
+    result: list[dict[str, Any]] = []
+    for row in rows:
+        match = await session.get(Match, row.match_id)
+        position = None
+        if row.status == "WAITING":
+            position = await session.scalar(
+                select(func.count(WaitlistEntry.id)).where(
+                    WaitlistEntry.match_id == row.match_id,
+                    WaitlistEntry.status == "WAITING",
+                    WaitlistEntry.created_at <= row.created_at,
+                )
+            )
+        result.append(
+            {
+                "id": row.id,
+                "match_id": row.match_id,
+                "match_title": match.title if match else "Partida",
+                "match_slug": match.slug if match else "",
+                "match_date": match.date.isoformat() if match else None,
+                "status": row.status,
+                "position": position,
+                "promoted_registration_id": row.promoted_registration_id,
+                "created_at": row.created_at.isoformat(),
+            }
+        )
+    return result
 
 
 @router.get("/registrations/me", tags=["registrations"])
@@ -682,8 +927,63 @@ async def cancel_registration(
                 notes="Cancelación realizada por el jugador fuera del plazo.",
             )
         )
+    if match:
+        await promote_next_waitlist(session, match)
     await session.commit()
     return await registration_payload(session, registration)
+
+
+async def promote_next_waitlist(session: AsyncSession, match: Match) -> Registration | None:
+    count = await session.scalar(
+        select(func.count(Registration.id)).where(
+            Registration.match_id == match.id,
+            Registration.status.in_(ACTIVE_REGISTRATION_STATES),
+        )
+    )
+    if (count or 0) >= match.capacity:
+        return None
+    entry = await session.scalar(
+        select(WaitlistEntry)
+        .where(WaitlistEntry.match_id == match.id, WaitlistEntry.status == "WAITING")
+        .order_by(WaitlistEntry.created_at, WaitlistEntry.id)
+    )
+    if entry is None:
+        if match.status == "FULL":
+            match.status = "REGISTRATION_OPEN"
+        return None
+    registration = Registration(
+        user_id=entry.user_id,
+        match_id=entry.match_id,
+        camouflage_id=entry.camouflage_id,
+        team_id=entry.team_id,
+        role=entry.role,
+        replica_id=entry.replica_id,
+        rental_status="PENDING" if entry.rental_needed else "NO",
+        notes=entry.notes,
+    )
+    session.add(registration)
+    await session.flush()
+    if entry.rental_needed and entry.rental_platform_id:
+        session.add(
+            RentalRequest(
+                registration_id=registration.id,
+                platform_id=entry.rental_platform_id,
+                birth_date=entry.rental_birth_date,
+                notes=entry.rental_notes,
+            )
+        )
+    entry.status = "PROMOTED"
+    entry.promoted_registration_id = registration.id
+    entry.promoted_at = utcnow()
+    session.add(
+        DemoNotification(
+            user_id=entry.user_id,
+            kind="WAITLIST_PROMOTED",
+            title="Ya tienes plaza",
+            body=f"Se ha liberado una plaza en {match.title}. Tu inscripción ya está confirmada.",
+        )
+    )
+    return registration
 
 
 def slugify(value: str) -> str:
@@ -725,6 +1025,9 @@ async def create_match_record(session: AsyncSession, data: MatchInput) -> Match:
         game_field_id=field.id,
         date=data.date,
         start_time=data.start_time,
+        field_open_time=data.field_open_time,
+        chrono_start_time=data.chrono_start_time,
+        briefing_time=data.briefing_time,
         expected_end_time=data.expected_end_time,
         capacity=data.capacity,
         price=price,
@@ -734,6 +1037,8 @@ async def create_match_record(session: AsyncSession, data: MatchInput) -> Match:
         else "/images/hero-squad.png",
         registration_deadline=registration_deadline,
         cancellation_deadline=cancellation,
+        phases=data.phases,
+        documents=data.documents,
     )
     session.add(match)
     await session.flush()
@@ -826,7 +1131,7 @@ async def checkin_stats(session: AsyncSession, match_id: int) -> dict[str, int]:
         await session.scalar(
             select(func.count(Registration.id)).where(
                 Registration.match_id == match_id,
-                Registration.rental_status.in_(("PENDING", "VALIDATED")),
+                Registration.rental_status.in_(("PENDING", "APPROVED", "VALIDATED")),
             )
         )
         or 0
@@ -839,6 +1144,15 @@ async def checkin_stats(session: AsyncSession, match_id: int) -> dict[str, int]:
         )
         or 0
     )
+    chrono_completed = (
+        await session.scalar(
+            select(func.count(func.distinct(ChronoCheck.user_id))).where(
+                ChronoCheck.match_id == match_id,
+                ChronoCheck.status.in_(("PASS", "FAIL", "REVIEW")),
+            )
+        )
+        or 0
+    )
     return {
         "total": total,
         "present": present,
@@ -847,6 +1161,8 @@ async def checkin_stats(session: AsyncSession, match_id: int) -> dict[str, int]:
         "pending_payment": max(total - paid, 0),
         "rentals_pending": rentals_pending,
         "no_shows": no_shows,
+        "chrono_completed": chrono_completed,
+        "chrono_pending": max(total - chrono_completed, 0),
     }
 
 
@@ -882,8 +1198,13 @@ async def admin_update_match(
     match.briefing = data.briefing
     match.objectives = data.objectives
     match.specific_rules = data.specific_rules
+    match.phases = data.phases
+    match.documents = data.documents
     match.date = data.date
     match.start_time = data.start_time
+    match.field_open_time = data.field_open_time
+    match.chrono_start_time = data.chrono_start_time
+    match.briefing_time = data.briefing_time
     match.expected_end_time = data.expected_end_time
     match.capacity = data.capacity
     match.price = (
@@ -960,6 +1281,9 @@ async def admin_duplicate_match(
         title=f"{source.title} — copia",
         type=cast(Literal["STANDARD", "SCRIPTED"], source.type),
         date=new_date,
+        field_open_time=source.field_open_time,
+        chrono_start_time=source.chrono_start_time,
+        briefing_time=source.briefing_time,
         start_time=source.start_time,
         expected_end_time=source.expected_end_time,
         capacity=source.capacity,
@@ -970,6 +1294,8 @@ async def admin_duplicate_match(
         briefing=source.briefing,
         objectives=source.objectives,
         specific_rules=source.specific_rules,
+        phases=source.phases,
+        documents=source.documents,
         game_mode_ids=modes,
         support_limit=source_role_limits.get("APOYO", 2),
         dmr_limit=source_role_limits.get("DMR", 2),
@@ -1053,6 +1379,7 @@ async def update_checkin(
         previous = registration.status
         registration.status = data.attendance_status
         registration.checked_in_at = datetime.now() if data.attendance_status == "PRESENT" else None
+        registration.checked_in_by = actor.id if data.attendance_status == "PRESENT" else None
         changes.append(f"asistencia {previous} → {data.attendance_status}")
         if data.attendance_status in {"NO_SHOW", "LATE_CANCELLATION"}:
             existing = await session.scalar(
@@ -1080,6 +1407,12 @@ async def update_checkin(
     if data.rental_status and data.rental_status != registration.rental_status:
         previous = registration.rental_status
         registration.rental_status = data.rental_status
+        if data.rental_status == "DELIVERED":
+            registration.rental_delivered_at = utcnow()
+            registration.rental_delivered_by = actor.id
+        elif data.rental_status in {"PENDING", "APPROVED", "VALIDATED"}:
+            registration.rental_delivered_at = None
+            registration.rental_delivered_by = None
         changes.append(f"alquiler {previous} → {data.rental_status}")
     if data.notes is not None:
         registration.notes = data.notes
@@ -1110,7 +1443,9 @@ async def validate_rental(
     rental.status = data.status
     registration = await session.get(Registration, rental.registration_id)
     if registration:
-        registration.rental_status = "VALIDATED" if data.status == "VALIDATED" else "PENDING"
+        registration.rental_status = (
+            "APPROVED" if data.status in {"VALIDATED", "APPROVED"} else "PENDING"
+        )
         session.add(
             AuditLog(
                 actor_id=actor.id,

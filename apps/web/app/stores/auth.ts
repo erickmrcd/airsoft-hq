@@ -35,6 +35,7 @@ export const useAuthStore = defineStore('auth', () => {
     password: string
     privacy_accepted: true
     marketing_consent: boolean
+    first_game: boolean | null
   }) {
     const config = useRuntimeConfig()
     const response = await $fetch<{ access_token: string, user: User }>('/auth/register', {

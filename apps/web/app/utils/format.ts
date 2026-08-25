@@ -17,6 +17,7 @@ export const statusLabel = (value: string) => ({
   PENDING: 'Pendiente',
   PAID_CASH: 'Pagado en efectivo',
   VALIDATED: 'Validado',
+  APPROVED: 'Aprobado',
   DELIVERED: 'Entregado',
   RETURNED: 'Devuelto',
   NO: 'No necesita alquiler',
