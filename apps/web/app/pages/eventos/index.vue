@@ -1,96 +1,83 @@
 <script setup lang="ts">
-import { events } from '~/data/events'
+import type { Match } from '~/types/platform'
 
-useSeoMeta({
-  title: 'Eventos',
-  description: 'Calendario de partidas y operaciones de Iberian Ops Project.',
+useSeoMeta({ title: 'Próximas partidas' })
+const { apiFetch } = useApi()
+const matches = ref<Match[]>([])
+const selected = ref<'ALL' | 'STANDARD' | 'SCRIPTED'>('ALL')
+const loading = ref(true)
+const error = ref('')
+
+onMounted(async () => {
+  try {
+    matches.value = await apiFetch<Match[]>('/matches')
+  }
+  catch (reason) {
+    error.value = apiErrorMessage(reason)
+  }
+  finally {
+    loading.value = false
+  }
 })
 
-const typeFilter = ref('Todos')
-const levelFilter = ref('Todos')
-const statusFilter = ref('Todos')
-
-const typeOptions = ['Todos', 'Milsim', 'Operación', 'Nocturna', 'Táctica', 'Partida']
-const levelOptions = ['Todos', 'Iniciación', 'Intermedio', 'Avanzado']
-const statusOptions = ['Todos', 'Abierta', 'Últimas plazas', 'Completa', 'Próximamente']
-
-const visibleEvents = computed(() => events.filter((event) => {
-  const typeMatches = typeFilter.value === 'Todos' || event.mode.includes(typeFilter.value) || event.tags.includes(typeFilter.value)
-  const levelMatches = levelFilter.value === 'Todos' || event.level === levelFilter.value
-  const statusMatches = statusFilter.value === 'Todos' || event.statusLabel === statusFilter.value || (statusFilter.value === 'Abierta' && event.status === 'open')
-  return typeMatches && levelMatches && statusMatches
-}))
-
-const resetFilters = () => {
-  typeFilter.value = 'Todos'
-  levelFilter.value = 'Todos'
-  statusFilter.value = 'Todos'
-}
+const filtered = computed(() => selected.value === 'ALL' ? matches.value : matches.value.filter(match => match.type === selected.value))
 </script>
 
 <template>
-  <main>
-    <PageHero eyebrow="Calendario operativo" title="Próximos despliegues" copy="Operaciones diseñadas con propósito, reglas claras y un equipo de organización presente desde el primer briefing." image="/images/event-op-beach.png" index="IOP / 02">
-      <div class="hero-stats">
-        <span><strong>06</strong> convocatorias</span>
-        <span><strong>03</strong> campos activos</span>
-        <span><strong>26/27</strong> temporada</span>
-      </div>
-    </PageHero>
-
-    <section class="filter-bar">
-      <div class="container filters">
-        <label><span>Tipo de evento</span><select v-model="typeFilter"><option v-for="option in typeOptions" :key="option">{{ option }}</option></select></label>
-        <label><span>Nivel</span><select v-model="levelFilter"><option v-for="option in levelOptions" :key="option">{{ option }}</option></select></label>
-        <label><span>Estado</span><select v-model="statusFilter"><option v-for="option in statusOptions" :key="option">{{ option }}</option></select></label>
-        <label><span>Zona / facción</span><select><option>Toda Salamanca</option><option>Salamanca capital</option><option>Sierra de Béjar</option><option>Los Arribes</option><option>Ribera del Tormes</option></select></label>
-        <button type="button" aria-label="Restablecer filtros" @click="resetFilters"><UIcon name="i-lucide-rotate-ccw" /></button>
-      </div>
+  <main class="matches-page">
+    <section class="matches-hero">
+      <div class="container"><span class="eyebrow">Calendario 2026</span><h1 class="page-title">Próximas partidas</h1><p>Elige la jornada que mejor encaje contigo. Antes de apuntarte verás uniformidad, roles, normas, plazas y precio total.</p></div>
     </section>
-
-    <section class="section event-list">
+    <section class="section--compact">
       <div class="container">
-        <div class="list-heading"><div><span class="eyebrow">Operaciones disponibles</span><h2>{{ visibleEvents.length.toString().padStart(2, '0') }} resultados</h2></div><p>Horarios en CET · La asignación de facción se confirma antes del evento.</p></div>
-        <div v-if="visibleEvents.length" class="event-grid"><EventCard v-for="event in visibleEvents" :key="event.slug" :event="event" /></div>
-        <div v-else class="empty-state"><UIcon name="i-lucide-radar" /><h2>Sin señal en este sector</h2><p>No hay operaciones que coincidan con los filtros seleccionados.</p><button class="button button--ghost" type="button" @click="resetFilters">Restablecer filtros</button></div>
-      </div>
-    </section>
-
-    <section class="section dispatch grid-lines">
-      <div class="container dispatch__inner">
-        <div><span class="eyebrow">Canal de partidas</span><h2>Recibe cada nueva convocatoria.</h2></div>
-        <div><p>Fechas, apertura de plazas y cambios operativos directamente en el canal oficial.</p><a href="#" class="button button--primary">Abrir Telegram <UIcon name="i-lucide-send" /></a></div>
+        <div class="filter-row" role="group" aria-label="Filtrar partidas">
+          <button v-for="option in [{ value: 'ALL', label: 'Todas' }, { value: 'STANDARD', label: 'Estándar · 10 €' }, { value: 'SCRIPTED', label: 'Guionizadas · 15 €' }]" :key="option.value" type="button" :class="{ active: selected === option.value }" @click="selected = option.value as typeof selected">{{ option.label }}</button>
+        </div>
+        <div v-if="loading" class="feedback">Cargando partidas…</div>
+        <div v-else-if="error" class="feedback feedback--error">{{ error }}<br><small>Comprueba que la API está disponible en el puerto 8000.</small></div>
+        <div v-else class="match-list">
+          <NuxtLink v-for="match in filtered" :key="match.id" :to="`/eventos/${match.slug}`" class="match-card">
+            <img :src="match.cover_image || '/images/hero-squad.png'" :alt="`Campo de la partida ${match.title}`">
+            <div class="match-card__body">
+              <div class="match-card__top"><span :class="{ scripted: match.type === 'SCRIPTED' }">{{ match.type === 'SCRIPTED' ? 'Partida guionizada' : 'Partida estándar' }}</span><strong>{{ formatMoney(match.price) }}</strong></div>
+              <h2>{{ match.title }}</h2>
+              <p>{{ match.short_description }}</p>
+              <div class="match-card__meta"><span><UIcon name="i-lucide-calendar" />{{ formatDate(match.date) }}</span><span><UIcon name="i-lucide-clock" />{{ match.start_time }}</span><span><UIcon name="i-lucide-map-pin" />{{ match.field.name }}</span></div>
+              <div class="match-card__bottom"><div><strong>{{ match.registered }} / {{ match.capacity }}</strong><span>jugadores</span></div><div class="progress"><i :style="{ width: `${match.registered / match.capacity * 100}%` }" /></div><span>Ver partida <UIcon name="i-lucide-arrow-right" /></span></div>
+            </div>
+          </NuxtLink>
+        </div>
       </div>
     </section>
   </main>
 </template>
 
 <style scoped>
-.hero-stats { display: flex; flex-wrap: wrap; gap: 26px; margin-top: 34px; }
-.hero-stats span { display: flex; align-items: baseline; gap: 8px; color: #848e8f; font-size: .58rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-.hero-stats strong { color: var(--paper); font-family: var(--display); font-size: 1.35rem; letter-spacing: 0; }
-.filter-bar { position: relative; z-index: 3; border-bottom: 1px solid var(--line); background: #0c1012; }
-.filters { display: grid; grid-template-columns: repeat(4, 1fr) 54px; }
-.filters label { display: grid; gap: 8px; border-left: 1px solid var(--line); padding: 19px 22px; }
-.filters label:last-of-type { border-right: 1px solid var(--line); }
-.filters label span { color: #697374; font-size: .54rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-.filters select { width: 100%; border: 0; outline: 0; background: transparent; color: #d9dcda; font-size: .75rem; font-weight: 650; cursor: pointer; }
-.filters select option { background: var(--graphite); }
-.filters button { display: grid; place-items: center; border: 0; border-right: 1px solid var(--line); background: transparent; color: var(--olive-bright); cursor: pointer; }
-.list-heading { display: flex; align-items: end; justify-content: space-between; gap: 40px; margin-bottom: 40px; }
-.list-heading h2 { margin: 16px 0 0; font-family: var(--display); font-size: 2.8rem; font-weight: 680; line-height: 1; text-transform: uppercase; }
-.list-heading p { max-width: 390px; margin: 0; color: #778182; font-size: .64rem; letter-spacing: .08em; text-align: right; text-transform: uppercase; }
-.event-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-.empty-state { display: grid; min-height: 440px; place-items: center; align-content: center; border: 1px solid var(--line); background: var(--ink-soft); text-align: center; }
-.empty-state > svg { width: 44px; height: 44px; color: var(--olive); }
-.empty-state h2 { margin: 20px 0 6px; font-family: var(--display); font-size: 2.2rem; text-transform: uppercase; }
-.empty-state p { margin: 0 0 24px; color: var(--muted); }
-.dispatch { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background-color: #0d1214; }
-.dispatch__inner { display: grid; grid-template-columns: 1.4fr .6fr; align-items: end; gap: 80px; }
-.dispatch h2 { max-width: 780px; margin: 20px 0 0; font-family: var(--display); font-size: clamp(3rem, 5.8vw, 5.4rem); font-weight: 680; line-height: .9; text-transform: uppercase; }
-.dispatch__inner > div:last-child { display: grid; gap: 24px; }
-.dispatch p { margin: 0; color: #9ba4a5; font-size: .85rem; line-height: 1.7; }
-.dispatch .button { width: fit-content; }
-@media (max-width: 980px) { .filters { grid-template-columns: 1fr 1fr; } .filters button { display: none; } .event-grid { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 680px) { .filters { width: 100%; grid-template-columns: 1fr 1fr; } .filters label { padding: 16px 14px; border-bottom: 1px solid var(--line); } .event-grid { grid-template-columns: 1fr; } .list-heading, .dispatch__inner { display: grid; grid-template-columns: 1fr; gap: 25px; } .list-heading p { text-align: left; } }
+.matches-page { padding-top: 82px; }
+.matches-hero { border-bottom: 1px solid var(--line); background: radial-gradient(circle at 80% 0, rgba(135,147,107,.15), transparent 28rem), #0d1214; padding: 82px 0 64px; }
+.matches-hero p { max-width: 640px; margin: 26px 0 0; color: #939c9c; font-size: 1rem; line-height: 1.7; }
+.filter-row { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 30px; padding-bottom: 3px; scrollbar-width: none; }
+.filter-row button { min-height: 46px; flex: none; border: 1px solid var(--line); background: #101618; padding: 0 18px; color: #9ba3a2; font-size: .72rem; font-weight: 700; }
+.filter-row button.active { border-color: var(--olive-bright); background: var(--olive-bright); color: #11150f; }
+.feedback { min-height: 250px; display: grid; place-items: center; border: 1px solid var(--line); color: #8d9696; text-align: center; }
+.feedback--error { color: var(--danger); }
+.match-list { display: grid; gap: 18px; }
+.match-card { display: grid; min-height: 320px; grid-template-columns: minmax(280px, .7fr) 1.3fr; overflow: hidden; border: 1px solid var(--line); background: #101618; transition: border-color 160ms ease, transform 160ms ease; }
+.match-card:hover { border-color: rgba(167,182,138,.5); transform: translateY(-2px); }
+.match-card > img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.62); }
+.match-card__body { display: flex; min-width: 0; flex-direction: column; padding: clamp(22px, 4vw, 40px); }
+.match-card__top { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.match-card__top span { color: var(--olive-bright); font-size: .59rem; font-weight: 760; letter-spacing: .12em; text-transform: uppercase; }
+.match-card__top span.scripted { color: var(--khaki); }
+.match-card__top strong { font-family: var(--display); font-size: 1.6rem; }
+.match-card h2 { margin: 20px 0 10px; font-family: var(--display); font-size: clamp(2.3rem, 5vw, 4rem); font-weight: 700; line-height: .9; text-transform: uppercase; }
+.match-card__body > p { margin: 0; color: #899292; line-height: 1.55; }
+.match-card__meta { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 24px; }
+.match-card__meta span { display: flex; align-items: center; gap: 7px; color: #a8afae; font-size: .7rem; }
+.match-card__meta svg { color: var(--olive-bright); }
+.match-card__bottom { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; margin-top: auto; padding-top: 28px; }
+.match-card__bottom > div:first-child { display: grid; }.match-card__bottom > div:first-child strong { font-size: .8rem; }.match-card__bottom > div:first-child span { color: #707a7a; font-size: .55rem; }
+.progress { height: 3px; background: #293234; }.progress i { display: block; height: 100%; background: var(--olive-bright); }
+.match-card__bottom > span { display: flex; align-items: center; gap: 8px; color: var(--olive-bright); font-size: .65rem; font-weight: 700; text-transform: uppercase; }
+@media (max-width: 760px) { .matches-hero { padding: 58px 0 45px; } .match-card { grid-template-columns: 1fr; } .match-card > img { height: 210px; } .match-card__bottom { grid-template-columns: auto 1fr; } .match-card__bottom > span { grid-column: 1 / -1; min-height: 48px; justify-content: center; border: 1px solid var(--line); } }
 </style>

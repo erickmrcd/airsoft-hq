@@ -4,22 +4,15 @@ const route = useRoute()
 const open = ref(false)
 
 const playerNav = [
-  { label: 'Resumen', to: '/panel', icon: 'i-lucide-layout-dashboard' },
-  { label: 'Mis eventos', to: '/panel#eventos', icon: 'i-lucide-calendar-days' },
-  { label: 'Pagos', to: '/panel#pagos', icon: 'i-lucide-credit-card' },
-  { label: 'Documentación', to: '/panel#documentos', icon: 'i-lucide-files' },
-  { label: 'Mi equipamiento', to: '/panel#equipo', icon: 'i-lucide-backpack' },
-  { label: 'Historial', to: '/panel#historial', icon: 'i-lucide-rotate-ccw-clock' },
+  { label: 'Mi cuenta', to: '/account', icon: 'i-lucide-layout-dashboard' },
+  { label: 'Mis réplicas', to: '/account/replicas', icon: 'i-lucide-package' },
+  { label: 'Buscar partida', to: '/eventos', icon: 'i-lucide-calendar-days' },
 ]
 
 const adminNav = [
-  { label: 'Centro de mando', to: '/organizacion', icon: 'i-lucide-layout-dashboard' },
-  { label: 'Eventos', to: '/organizacion#eventos', icon: 'i-lucide-calendar-range' },
-  { label: 'Operadores', to: '/organizacion#operadores', icon: 'i-lucide-users' },
-  { label: 'Facciones', to: '/organizacion#facciones', icon: 'i-lucide-shield' },
-  { label: 'Pagos', to: '/organizacion#pagos', icon: 'i-lucide-wallet-cards' },
-  { label: 'Documentos', to: '/organizacion#documentos', icon: 'i-lucide-file-check-2' },
-  { label: 'Avisos', to: '/organizacion#avisos', icon: 'i-lucide-radio-tower' },
+  { label: 'Partida de hoy', to: '/admin/today', icon: 'i-lucide-layout-dashboard' },
+  { label: 'Partidas', to: '/admin/matches', icon: 'i-lucide-calendar-range' },
+  { label: 'Jugadores', to: '/admin/users', icon: 'i-lucide-users' },
 ]
 
 const navigation = computed(() => props.mode === 'admin' ? adminNav : playerNav)
@@ -37,8 +30,8 @@ watch(() => route.fullPath, () => { open.value = false })
     <div class="sidebar__brand"><BrandMark /><span>{{ mode === 'admin' ? 'OPS CONTROL' : 'PLAYER OS' }}</span></div>
     <div class="sidebar__season"><span>Temporada activa</span><strong>26 / 27</strong><i /></div>
     <nav aria-label="Navegación del panel"><span class="sidebar__label">{{ mode === 'admin' ? 'Organización' : 'Mi área' }}</span><NuxtLink v-for="item in navigation" :key="item.label" :to="item.to" :class="{ active: isActive(item.to) }"><UIcon :name="item.icon" /><span>{{ item.label }}</span><UIcon name="i-lucide-chevron-right" /></NuxtLink></nav>
-    <div class="sidebar__switch"><span>Vista actual</span><NuxtLink :to="mode === 'admin' ? '/panel' : '/organizacion'"><UIcon :name="mode === 'admin' ? 'i-lucide-user-round' : 'i-lucide-shield-cog'" />{{ mode === 'admin' ? 'Panel de jugador' : 'Modo organización' }}</NuxtLink></div>
-    <div class="sidebar__profile"><span class="sidebar__avatar">EM</span><div><strong>{{ mode === 'admin' ? 'Erick · Admin' : 'Erick Martínez' }}</strong><small>{{ mode === 'admin' ? 'Organizador principal' : 'IOP-0640 · Operador' }}</small></div><button type="button" aria-label="Opciones de perfil"><UIcon name="i-lucide-ellipsis" /></button></div>
+    <div class="sidebar__switch"><span>Vista actual</span><NuxtLink :to="mode === 'admin' ? '/account' : '/admin/today'"><UIcon :name="mode === 'admin' ? 'i-lucide-user-round' : 'i-lucide-shield-cog'" />{{ mode === 'admin' ? 'Vista de jugador' : 'Modo organización' }}</NuxtLink></div>
+    <div class="sidebar__profile"><span class="sidebar__avatar">IOP</span><div><strong>{{ mode === 'admin' ? 'Control de campo' : 'Mi perfil' }}</strong><small>Iberian Ops Project</small></div></div>
   </aside>
   <button v-if="open" class="sidebar-backdrop" type="button" aria-label="Cerrar navegación" @click="open = false" />
 </template>

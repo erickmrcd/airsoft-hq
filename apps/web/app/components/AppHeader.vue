@@ -1,12 +1,12 @@
 <script setup lang="ts">
 const route = useRoute()
 const isOpen = ref(false)
+const auth = useAuthStore()
 const navigation = [
-  { label: 'Eventos', to: '/eventos' },
+  { label: 'Partidas', to: '/eventos' },
   { label: 'Comunidad', to: '/comunidad' },
   { label: 'Normativa', to: '/normativa' },
   { label: 'Alquiler', to: '/alquiler' },
-  { label: 'Tienda', to: '/tienda' },
 ]
 
 watch(() => route.fullPath, () => { isOpen.value = false })
@@ -22,7 +22,8 @@ watch(() => route.fullPath, () => { isOpen.value = false })
         </NuxtLink>
       </nav>
       <div class="header__actions">
-        <NuxtLink to="/panel" class="button button--ghost button--small">Área de jugador <UIcon name="i-lucide-arrow-up-right" /></NuxtLink>
+        <NuxtLink v-if="!auth.isAuthenticated" to="/register" class="button button--primary button--small">Crear cuenta</NuxtLink>
+        <NuxtLink :to="auth.isAuthenticated ? '/account' : '/login'" class="button button--ghost button--small">{{ auth.isAuthenticated ? auth.user?.alias : 'Iniciar sesión' }} <UIcon name="i-lucide-arrow-up-right" /></NuxtLink>
         <button class="header__menu" type="button" :aria-expanded="isOpen" aria-label="Abrir menú" @click="isOpen = !isOpen">
           <UIcon :name="isOpen ? 'i-lucide-x' : 'i-lucide-menu'" />
         </button>
@@ -31,7 +32,8 @@ watch(() => route.fullPath, () => { isOpen.value = false })
     <Transition name="menu">
       <nav v-if="isOpen" class="mobile-nav" aria-label="Navegación móvil">
         <NuxtLink v-for="item in navigation" :key="item.to" :to="item.to">{{ item.label }} <UIcon name="i-lucide-arrow-up-right" /></NuxtLink>
-        <NuxtLink to="/panel" class="mobile-nav__panel">Área de jugador</NuxtLink>
+        <NuxtLink :to="auth.isAuthenticated ? '/account' : '/login'" class="mobile-nav__panel">{{ auth.isAuthenticated ? 'Mi cuenta' : 'Iniciar sesión' }}</NuxtLink>
+        <NuxtLink v-if="!auth.isAuthenticated" to="/register" class="mobile-nav__panel">Crear cuenta</NuxtLink>
       </nav>
     </Transition>
   </header>

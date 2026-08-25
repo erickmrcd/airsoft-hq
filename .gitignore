@@ -30,3 +30,6 @@ Thumbs.db
 # Local tooling
 .tools/
 .pnpm-store/
+.deps/
+.uv-cache/
+.uv-python/

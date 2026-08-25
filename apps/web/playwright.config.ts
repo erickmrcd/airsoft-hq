@@ -7,7 +7,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: 'html',
   use: {
-    baseURL: 'http://127.0.0.1:3000',
+    baseURL: 'http://localhost:5173',
     trace: 'on-first-retry',
   },
   projects: [
@@ -17,8 +17,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm dev --host 127.0.0.1',
+    command: 'pnpm dev --host 127.0.0.1 --port 5173',
     reuseExistingServer: !process.env.CI,
-    url: 'http://127.0.0.1:3000',
+    url: 'http://localhost:5173',
   },
 })

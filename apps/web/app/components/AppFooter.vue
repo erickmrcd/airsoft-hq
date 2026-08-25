@@ -1,12 +1,12 @@
 <template>
   <footer class="footer">
     <div class="container footer__top">
-      <div class="footer__intro"><BrandMark /><p>Airsoft organizado con criterio, seguridad e inmersión.</p><span>Salamanca · España</span></div>
-      <div class="footer__column"><strong>Plataforma</strong><NuxtLink to="/eventos">Eventos</NuxtLink><NuxtLink to="/comunidad">Comunidad</NuxtLink><NuxtLink to="/panel">Área de jugador</NuxtLink><NuxtLink to="/organizacion">Organización</NuxtLink></div>
-      <div class="footer__column"><strong>Recursos</strong><NuxtLink to="/normativa">Normativa</NuxtLink><NuxtLink to="/alquiler">Alquiler</NuxtLink><NuxtLink to="/tienda">Tienda</NuxtLink><a href="#">Campopedia</a></div>
-      <div class="footer__column"><strong>Canales oficiales</strong><a href="#">Instagram</a><a href="#">Telegram Partidas</a><a href="#">Telegram Comunidad</a><a href="#">Contacto</a></div>
+      <div class="footer__intro"><BrandMark /><p>Partidas de airsoft organizadas con criterio, seguridad y facilidad.</p><span>Terradillos 2.0 · Salamanca</span></div>
+      <div class="footer__column"><strong>Plataforma</strong><NuxtLink to="/eventos">Partidas</NuxtLink><NuxtLink to="/account">Mi cuenta</NuxtLink><NuxtLink to="/account/replicas">Mis réplicas</NuxtLink><NuxtLink to="/admin/today">Organización</NuxtLink></div>
+      <div class="footer__column"><strong>Antes de jugar</strong><NuxtLink to="/normativa">Normativa</NuxtLink><NuxtLink to="/alquiler">Alquiler</NuxtLink><NuxtLink to="/comunidad#campo">Cómo llegar</NuxtLink><a href="mailto:organizer@iberianops.demo">Contacto</a></div>
+      <div class="footer__column"><strong>Importante</strong><span>No almacenamos documentación identificativa.</span><span>Pago en efectivo en el campo.</span><span>Protección ocular obligatoria.</span></div>
     </div>
-    <div class="container footer__bottom"><span>© 2026 Iberian Ops Project</span><span>Juega seguro. Juega limpio. Juega en equipo.</span><div><a href="#">Privacidad</a><a href="#">Legal</a></div></div>
+    <div class="container footer__bottom"><span>© 2026 Iberian Ops Project</span><span>Juega seguro. Juega limpio. Juega en equipo.</span><div><NuxtLink to="/privacidad">Privacidad</NuxtLink><NuxtLink to="/normativa">Legal</NuxtLink></div></div>
   </footer>
 </template>
 
@@ -18,6 +18,7 @@
 .footer__column { display: grid; align-content: start; gap: 13px; }
 .footer__column strong { margin-bottom: 8px; color: var(--paper); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; }
 .footer__column a { color: #8e9697; font-size: .84rem; transition: color 150ms ease; }
+.footer__column span { color: #8e9697; font-size: .78rem; line-height: 1.5; }
 .footer__column a:hover { color: var(--olive-bright); }
 .footer__bottom { display: flex; min-height: 76px; align-items: center; justify-content: space-between; gap: 24px; border-top: 1px solid var(--line); color: #707879; font-size: .67rem; letter-spacing: .05em; text-transform: uppercase; }
 .footer__bottom div { display: flex; gap: 20px; }

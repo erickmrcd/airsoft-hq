@@ -1,149 +1,30 @@
 <script setup lang="ts">
-useSeoMeta({
-  title: 'Alquiler de equipo',
-  description: 'Packs de alquiler de airsoft y acompañamiento para nuevos jugadores IOP.',
-})
+import type { RentalPlatform } from '~/types/platform'
 
-const activePack = ref(1)
-const packs = [
-  { name: 'Essential', price: 18, label: 'Equipo básico', description: 'Para jugadores que ya disponen de ropa y calzado adecuados.', items: ['Réplica AEG', 'Cargador mid-cap', 'Protección facial', '1.000 bolas BIO'] },
-  { name: 'Operator', price: 26, label: 'Más elegido', description: 'Una configuración completa y equilibrada para tu primera operación.', items: ['Todo Essential', 'Chaleco portaequipo', '2 cargadores extra', 'Guantes tácticos'], featured: true },
-  { name: 'Full Deploy', price: 38, label: 'Sin preocupaciones', description: 'Autonomía completa y equipamiento preparado para operaciones largas.', items: ['Todo Operator', 'Uniforme completo', 'Radio PMR', 'Batería adicional'] },
-]
-
-const equipment = [
-  { icon: 'i-lucide-crosshair', title: 'Réplica AEG', copy: 'Configuración fiable, revisada y ajustada a potencia de fusilero.' },
-  { icon: 'i-lucide-glasses', title: 'Protección', copy: 'Gafas homologadas y máscara facial con ajuste asistido.' },
-  { icon: 'i-lucide-shirt', title: 'Porte y uniforme', copy: 'Chaleco regulable, guantes y uniformidad según disponibilidad.' },
-  { icon: 'i-lucide-radio', title: 'Accesorios', copy: 'Radio, cargadores, baterías y consumibles para ampliar autonomía.' },
-]
-
+useSeoMeta({ title: 'Alquiler de equipo', description: 'Solicita equipo de alquiler junto con tu inscripción por 20 €.' })
+const { apiFetch } = useApi()
+const platforms = ref<RentalPlatform[]>([])
+onMounted(async () => { platforms.value = await apiFetch<RentalPlatform[]>('/rentals/platforms').catch(() => []) })
 const steps = [
-  { number: '01', title: 'Elige evento', copy: 'Comprueba que la convocatoria admite pack de alquiler.' },
-  { number: '02', title: 'Añade tu pack', copy: 'Indica talla y experiencia durante la inscripción.' },
-  { number: '03', title: 'Recoge y ajusta', copy: 'Te entregamos el equipo revisado antes del briefing.' },
-  { number: '04', title: 'Juega acompañado', copy: 'Un marshal te ayudará con cualquier incidencia.' },
-]
-
-const faqs = [
-  { question: '¿Necesito experiencia previa?', answer: 'No. El equipo de organización explica el manejo seguro de la réplica, las reglas básicas y el funcionamiento del evento.' },
-  { question: '¿Qué debo traer yo?', answer: 'Calzado de montaña con sujeción, ropa resistente, agua y documentación personal. Recomendamos traer una muda.' },
-  { question: '¿Puedo reservar solo una réplica?', answer: 'Sí, sujeto a disponibilidad. Escríbenos indicando el evento y el material exacto que necesitas.' },
-  { question: '¿Se exige depósito?', answer: 'No se exige depósito en eventos IOP, pero el usuario es responsable del uso correcto y de devolver todo el material.' },
+  { number: '01', title: 'Elige una partida', copy: 'Pulsa Apuntarme y completa tu uniformidad, rol y réplica.' },
+  { number: '02', title: 'Solicita alquiler', copy: 'Selecciona Sí en el paso de alquiler y elige una de las cuatro plataformas.' },
+  { number: '03', title: 'Espera la validación', copy: 'La organización contactará contigo si necesita verificar documentación.' },
+  { number: '04', title: 'Recoge en el campo', copy: 'El equipo se entrega revisado antes del briefing y se devuelve al finalizar.' },
 ]
 </script>
 
 <template>
   <main>
-    <section class="rental-hero">
-      <img src="/images/rental-kit.png" alt="Pack completo de alquiler para airsoft">
-      <div class="rental-hero__shade" />
-      <div class="container rental-hero__inner">
-        <div class="rental-hero__copy"><span class="eyebrow">Primera operación</span><h1 class="page-title">Ven sin equipo.<br><em>Sal con experiencia.</em></h1><p>Material revisado, protección homologada y acompañamiento en terreno. Tú trae las ganas; nosotros preparamos el despliegue.</p><a href="#packs" class="button button--primary">Ver packs <UIcon name="i-lucide-arrow-down" /></a></div>
-        <div class="rental-hero__badge"><UIcon name="i-lucide-shield-check" /><div><strong>100%</strong><span>Equipo revisado<br>antes de cada uso</span></div></div>
-      </div>
-    </section>
-
-    <section class="rental-strip"><div class="container"><span><UIcon name="i-lucide-check" /> Protección homologada</span><span><UIcon name="i-lucide-check" /> Ajuste asistido</span><span><UIcon name="i-lucide-check" /> Bolas BIO incluidas</span><span><UIcon name="i-lucide-check" /> Soporte en campo</span></div></section>
-
-    <section id="packs" class="section packs">
-      <div class="container"><SectionHeading eyebrow="Configuraciones" title="Elige cómo desplegar" copy="Todos los packs se reservan junto con tu inscripción y se entregan listos para pasar el cronógrafo." /><div class="packs__grid">
-        <article v-for="(pack, index) in packs" :key="pack.name" :class="{ 'pack-card--featured': pack.featured, 'pack-card--active': activePack === index }" class="pack-card" @click="activePack = index">
-          <div class="pack-card__top"><span>{{ pack.label }}</span><i :class="{ active: activePack === index }" /></div><h2>{{ pack.name }}</h2><p>{{ pack.description }}</p><div class="pack-card__price"><strong>{{ pack.price }}€</strong><span>/ evento</span></div><ul><li v-for="item in pack.items" :key="item"><UIcon name="i-lucide-check" />{{ item }}</li></ul><button class="button" :class="pack.featured ? 'button--primary' : 'button--ghost'" type="button">Seleccionar pack</button>
-        </article>
-      </div></div>
-    </section>
-
-    <section class="section equipment section--bordered grid-lines"><div class="container"><SectionHeading eyebrow="Inventario" title="Material preparado para jugar" copy="No alquilamos una caja cerrada: ajustamos cada elemento y explicamos su uso antes de entrar al campo." /><div class="equipment__grid"><article v-for="item in equipment" :key="item.title"><UIcon :name="item.icon" /><span>Incluido según pack</span><h3>{{ item.title }}</h3><p>{{ item.copy }}</p></article></div></div></section>
-
-    <section class="section first-time">
-      <div class="container first-time__layout"><div class="first-time__visual"><img src="/images/hero-squad.png" alt="Jugadores recibiendo instrucciones antes de una partida"><span>Briefing de iniciación · 25 min</span></div><div class="first-time__copy"><span class="eyebrow">Nunca has jugado</span><h2>No necesitas saberlo todo para empezar bien.</h2><p>Antes del despliegue practicaremos postura segura, manipulación, recarga, comunicación de impactos y señales de emergencia.</p><div class="first-time__points"><span><UIcon name="i-lucide-user-check" /> Asignación a escuadra con experiencia</span><span><UIcon name="i-lucide-badge-check" /> Instructor durante la preparación</span><span><UIcon name="i-lucide-heart-handshake" /> Formato adaptado a nuevos jugadores</span></div></div></div>
-    </section>
-
-    <section class="section process section--bordered"><div class="container"><SectionHeading eyebrow="Proceso de reserva" title="De cero al terreno" /><div class="process__grid"><article v-for="step in steps" :key="step.number"><span>{{ step.number }}</span><h3>{{ step.title }}</h3><p>{{ step.copy }}</p></article></div></div></section>
-
-    <section class="section rental-faq"><div class="container rental-faq__layout"><div><span class="eyebrow">Antes de reservar</span><h2>Preguntas frecuentes</h2><p>Si tu duda depende de un evento concreto, contacta con organización indicando la fecha.</p></div><div><details v-for="(faq, index) in faqs" :key="faq.question" :open="index === 0"><summary>{{ faq.question }}<UIcon name="i-lucide-plus" /></summary><p>{{ faq.answer }}</p></details></div></div></section>
-
-    <section class="rental-cta"><div class="container rental-cta__inner"><div><span class="eyebrow">Disponibilidad limitada</span><h2>Reserva equipo con tu plaza.</h2><p>Consulta el próximo evento compatible con alquiler o habla con nosotros para un grupo privado.</p></div><div><NuxtLink to="/eventos" class="button button--primary">Ver eventos <UIcon name="i-lucide-arrow-right" /></NuxtLink><a href="#" class="button button--ghost">Consultar disponibilidad</a></div></div></section>
+    <section class="rental-hero"><img src="/images/rental-kit.png" alt="Equipo completo de alquiler para airsoft"><div class="rental-shade" /><div class="container rental-copy"><span class="eyebrow">Tu primera partida</span><h1 class="page-title">Todo lo necesario para empezar.</h1><p>Solicita un kit revisado junto con tu inscripción. La organización valida la disponibilidad y te ayuda a ajustarlo al llegar.</p><div><a href="#plataformas" class="button button--primary">Ver plataformas <UIcon name="i-lucide-arrow-down" /></a><NuxtLink to="/eventos" class="button button--ghost">Elegir partida</NuxtLink></div></div></section>
+    <section class="price-strip"><div class="container"><div><span>Alquiler completo</span><strong>+20 €</strong></div><p>Se suma al precio de la partida y se paga <strong>en efectivo en el campo</strong>.</p><UIcon name="i-lucide-wallet-cards" /></div></section>
+    <section id="plataformas" class="section"><div class="container"><div class="section-heading"><div><span class="eyebrow">Inventario disponible</span><h2>Cuatro plataformas de alquiler</h2></div><p>Para la demo usamos nombres configurables. La organización puede sustituirlos por los modelos reales.</p></div><div class="platforms"><article v-for="platform in platforms" :key="platform.id"><img :src="platform.image_url || '/images/rental-kit.png'" alt="Kit de alquiler"><div><span :class="{ available: platform.status === 'AVAILABLE' }"><i />{{ platform.status === 'AVAILABLE' ? 'Disponible' : platform.status }}</span><h3>{{ platform.name }}</h3><p>{{ platform.description }}</p><strong>{{ platform.units_available }} unidad disponible</strong></div></article><template v-if="!platforms.length"><article v-for="index in 4" :key="index"><img src="/images/rental-kit.png" alt="Kit de alquiler"><div><span class="available"><i />Disponible</span><h3>Plataforma de alquiler {{ index }}</h3><p>Kit completo de iniciación con réplica AEG, máscara, cargador y batería.</p><strong>1 unidad disponible</strong></div></article></template></div></div></section>
+    <section class="section section--bordered process"><div class="container"><div class="section-heading"><div><span class="eyebrow">Proceso claro</span><h2>De la solicitud al campo</h2></div></div><div><article v-for="item in steps" :key="item.number"><span>{{ item.number }}</span><h3>{{ item.title }}</h3><p>{{ item.copy }}</p></article></div></div></section>
+    <section class="privacy"><div class="container"><UIcon name="i-lucide-shield-check" /><div><span>Privacidad desde el diseño</span><h2>No guardamos fotos de DNI.</h2><p>Para completar un alquiler puede ser necesario verificar documentación identificativa con la organización. La comprobación se hace fuera de esta demo y no almacenamos información documental sensible.</p></div><a href="mailto:organizer@iberianops.demo" class="button button--ghost">Contactar con organización</a></div></section>
   </main>
 </template>
 
 <style scoped>
-.rental-hero { position: relative; min-height: 820px; display: flex; align-items: center; overflow: hidden; }
-.rental-hero > img, .rental-hero__shade { position: absolute; inset: 0; width: 100%; height: 100%; }
-.rental-hero > img { object-fit: cover; object-position: center; filter: saturate(.6); }
-.rental-hero__shade { background: linear-gradient(90deg, rgba(5,8,9,.98), rgba(5,8,9,.7) 52%, rgba(5,8,9,.25)), linear-gradient(0deg, #080b0c, transparent 50%); }
-.rental-hero__inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 50px; padding-top: 170px; padding-bottom: 100px; }
-.rental-hero__copy { max-width: 820px; }
-.rental-hero h1 { margin-top: 26px; }
-.rental-hero h1 em { color: var(--olive-bright); font-style: normal; }
-.rental-hero__copy > p { max-width: 620px; margin: 28px 0 32px; color: #b1b8b7; font-size: .94rem; line-height: 1.75; }
-.rental-hero__badge { display: flex; align-items: center; gap: 18px; border: 1px solid var(--line-strong); background: rgba(8,11,12,.72); padding: 22px; backdrop-filter: blur(14px); }
-.rental-hero__badge > svg { width: 38px; height: 38px; color: var(--olive-bright); }
-.rental-hero__badge > div { display: grid; }
-.rental-hero__badge strong { font-family: var(--display); font-size: 1.8rem; line-height: 1; }
-.rental-hero__badge span { margin-top: 4px; color: #818b8c; font-size: .56rem; line-height: 1.5; text-transform: uppercase; }
-.rental-strip { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #0b0f10; }
-.rental-strip .container { display: grid; grid-template-columns: repeat(4, 1fr); }
-.rental-strip span { display: flex; min-height: 82px; align-items: center; gap: 10px; border-right: 1px solid var(--line); padding: 18px 24px; color: #9da5a4; font-size: .63rem; font-weight: 680; letter-spacing: .06em; text-transform: uppercase; }
-.rental-strip span:first-child { border-left: 1px solid var(--line); }
-.rental-strip svg { color: var(--olive-bright); }
-.packs__grid { display: grid; grid-template-columns: repeat(3, 1fr); align-items: stretch; gap: 18px; }
-.pack-card { position: relative; display: grid; border: 1px solid var(--line); background: #111719; padding: 30px; cursor: pointer; transition: 180ms ease; }
-.pack-card:hover, .pack-card--active { border-color: rgba(167,182,138,.5); transform: translateY(-3px); }
-.pack-card--featured { background: linear-gradient(145deg, rgba(135,147,107,.2), #111719 55%); }
-.pack-card--featured::before { position: absolute; top: 0; right: 0; left: 0; height: 3px; background: var(--olive-bright); content: ''; }
-.pack-card__top { display: flex; align-items: center; justify-content: space-between; color: var(--olive-bright); font-size: .58rem; font-weight: 720; letter-spacing: .12em; text-transform: uppercase; }
-.pack-card__top i { width: 15px; height: 15px; border: 1px solid #596364; border-radius: 50%; }
-.pack-card__top i.active { border: 4px solid var(--olive-bright); }
-.pack-card h2 { margin: 65px 0 10px; font-family: var(--display); font-size: 2.7rem; font-weight: 680; text-transform: uppercase; }
-.pack-card > p { min-height: 55px; margin: 0; color: #849091; font-size: .74rem; line-height: 1.6; }
-.pack-card__price { display: flex; align-items: end; gap: 8px; margin: 30px 0 22px; }
-.pack-card__price strong { font-family: var(--display); font-size: 3.5rem; line-height: .9; }
-.pack-card__price span { color: #737e7f; font-size: .6rem; }
-.pack-card ul { display: grid; gap: 13px; margin: 0 0 30px; border-top: 1px solid var(--line); padding: 22px 0 0; list-style: none; }
-.pack-card li { display: flex; align-items: center; gap: 9px; color: #aab1af; font-size: .7rem; }
-.pack-card li svg { color: var(--olive-bright); }
-.pack-card .button { align-self: end; }
-.equipment { background-color: #0b0f10; }
-.equipment__grid { display: grid; grid-template-columns: repeat(4, 1fr); }
-.equipment article { min-height: 290px; border: 1px solid var(--line); border-right: 0; background: rgba(8,11,12,.76); padding: 27px; }
-.equipment article:last-child { border-right: 1px solid var(--line); }
-.equipment article > svg { width: 38px; height: 38px; margin-bottom: 32px; color: var(--olive-bright); }
-.equipment article > span { display: block; color: #626d6e; font-size: .52rem; letter-spacing: .1em; text-transform: uppercase; }
-.equipment h3 { margin: 50px 0 11px; font-family: var(--display); font-size: 1.65rem; text-transform: uppercase; }
-.equipment p { margin: 0; color: #7c8788; font-size: .71rem; line-height: 1.6; }
-.first-time { background: linear-gradient(130deg, #0d1214, #12191c); }
-.first-time__layout { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 8vw; }
-.first-time__visual { position: relative; }
-.first-time__visual img { width: 100%; height: 600px; object-fit: cover; filter: saturate(.55); }
-.first-time__visual > span { position: absolute; right: 0; bottom: 0; left: 0; border-top: 1px solid var(--line); background: rgba(8,11,12,.78); padding: 18px; color: #939d9d; font-size: .56rem; letter-spacing: .1em; text-transform: uppercase; backdrop-filter: blur(12px); }
-.first-time h2, .rental-faq h2, .rental-cta h2 { margin: 22px 0 28px; font-family: var(--display); font-size: clamp(3rem, 5vw, 4.8rem); font-weight: 680; line-height: .9; text-transform: uppercase; }
-.first-time__copy > p { color: #909a9b; font-size: .84rem; line-height: 1.8; }
-.first-time__points { display: grid; gap: 0; margin-top: 34px; border-top: 1px solid var(--line); }
-.first-time__points span { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); padding: 15px 0; color: #b5bcba; font-size: .7rem; }
-.first-time__points svg { color: var(--olive-bright); }
-.process__grid { display: grid; grid-template-columns: repeat(4, 1fr); }
-.process article { min-height: 240px; border-top: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 26px; }
-.process article:first-child { border-left: 1px solid var(--line); }
-.process article > span { color: var(--olive-bright); font-family: var(--display); font-size: .7rem; }
-.process h3 { margin: 74px 0 10px; font-family: var(--display); font-size: 1.55rem; text-transform: uppercase; }
-.process p { margin: 0; color: #7f898a; font-size: .7rem; line-height: 1.6; }
-.rental-faq { background: #0b0f10; }
-.rental-faq__layout { display: grid; grid-template-columns: .75fr 1.25fr; gap: 8vw; }
-.rental-faq__layout > div:first-child p { max-width: 410px; color: #7f898a; font-size: .78rem; line-height: 1.7; }
-.rental-faq details { border-top: 1px solid var(--line); }
-.rental-faq details:last-child { border-bottom: 1px solid var(--line); }
-.rental-faq summary { display: flex; min-height: 73px; align-items: center; justify-content: space-between; gap: 20px; color: #d0d5d1; font-size: .78rem; font-weight: 650; cursor: pointer; list-style: none; }
-.rental-faq summary::-webkit-details-marker { display: none; }
-.rental-faq summary svg { color: var(--olive-bright); }
-.rental-faq details[open] summary svg { transform: rotate(45deg); }
-.rental-faq details p { margin: -2px 0 23px; color: #849091; font-size: .75rem; line-height: 1.7; }
-.rental-cta { border-top: 1px solid var(--line); background: radial-gradient(circle at 80% 30%, rgba(135,147,107,.13), transparent 28rem), #101618; padding: 90px 0; }
-.rental-cta__inner { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 60px; }
-.rental-cta h2 { margin-bottom: 16px; }
-.rental-cta p { max-width: 600px; margin: 0; color: #899394; font-size: .8rem; line-height: 1.7; }
-.rental-cta__inner > div:last-child { display: flex; flex-wrap: wrap; gap: 10px; }
-@media (max-width: 900px) { .packs__grid { grid-template-columns: 1fr 1fr; } .pack-card:last-child { grid-column: 1 / -1; } .equipment__grid, .process__grid { grid-template-columns: 1fr 1fr; } .equipment article:nth-child(2) { border-right: 1px solid var(--line); } .first-time__layout, .rental-faq__layout { grid-template-columns: 1fr; } }
-@media (max-width: 640px) { .rental-hero { min-height: 760px; } .rental-hero__inner { grid-template-columns: 1fr; padding-top: 150px; padding-bottom: 70px; } .rental-hero__badge { display: none; } .rental-strip .container { grid-template-columns: 1fr 1fr; } .rental-strip span { min-height: 72px; padding: 14px 10px; font-size: .54rem; } .packs__grid, .equipment__grid, .process__grid { grid-template-columns: 1fr; } .pack-card:last-child { grid-column: auto; } .equipment article { border-right: 1px solid var(--line); } .first-time__visual img { height: 430px; } .rental-cta__inner { grid-template-columns: 1fr; } .rental-cta__inner > div:last-child { display: grid; } }
+.rental-hero { position: relative; min-height: 730px; display: grid; align-items: end; overflow: hidden; padding: 150px 0 80px; }.rental-hero > img,.rental-shade { position:absolute;inset:0;width:100%;height:100%; }.rental-hero > img { object-fit:cover;filter:saturate(.6); }.rental-shade { background:linear-gradient(90deg,rgba(7,10,11,.96),rgba(7,10,11,.55),rgba(7,10,11,.15)),linear-gradient(0deg,#080b0c,transparent 50%); }.rental-copy { position:relative; }.rental-copy h1 { max-width:900px;margin:22px 0; }.rental-copy > p { max-width:650px;color:#b3bab8;font-size:1rem;line-height:1.7; }.rental-copy > div { display:flex;flex-wrap:wrap;gap:10px;margin-top:30px; }.price-strip { border-top:1px solid rgba(167,182,138,.3);border-bottom:1px solid rgba(167,182,138,.3);background:rgba(135,147,107,.09); }.price-strip .container { min-height:110px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:35px; }.price-strip div > div { display:grid; }.price-strip span { color:#7b8686;font-size:.56rem;text-transform:uppercase; }.price-strip strong { color:var(--olive-bright);font-family:var(--display);font-size:2.7rem; }.price-strip p { color:#9ba3a2; }.price-strip p strong { font-family:inherit;font-size:inherit; }.price-strip svg { width:35px;height:35px;color:var(--olive-bright); }.section-heading { display:flex;align-items:end;justify-content:space-between;gap:40px;margin-bottom:38px; }.section-heading h2 { max-width:750px;margin:15px 0 0;font-family:var(--display);font-size:clamp(3rem,6vw,5rem);line-height:.88;text-transform:uppercase; }.section-heading > p { max-width:420px;color:#879191;line-height:1.6; }.platforms { display:grid;grid-template-columns:1fr 1fr;gap:14px; }.platforms article { display:grid;grid-template-columns:210px 1fr;overflow:hidden;border:1px solid var(--line);background:#101618; }.platforms img { width:100%;height:100%;object-fit:cover;filter:saturate(.55); }.platforms article > div { padding:22px; }.platforms article > div > span { display:flex;align-items:center;gap:7px;color:#8b9494;font-size:.53rem;text-transform:uppercase; }.platforms span i { width:6px;height:6px;border-radius:50%;background:currentColor; }.platforms span.available { color:var(--success); }.platforms h3 { margin:18px 0 8px;font-family:var(--display);font-size:1.7rem;text-transform:uppercase; }.platforms p { color:#7f8989;font-size:.72rem;line-height:1.55; }.platforms article > div > strong { color:var(--olive-bright);font-size:.6rem; }.process > .container > div:last-child { display:grid;grid-template-columns:repeat(4,1fr); }.process article { min-height:240px;border:1px solid var(--line);border-right:0;padding:23px; }.process article:last-child { border-right:1px solid var(--line); }.process article > span { color:var(--olive-bright);font-family:var(--display);font-size:1.1rem; }.process h3 { margin:75px 0 10px;font-family:var(--display);font-size:1.5rem;text-transform:uppercase; }.process p { color:#7f8989;font-size:.72rem;line-height:1.6; }.privacy { border-top:1px solid rgba(208,167,95,.3);background:rgba(208,167,95,.06);padding:55px 0; }.privacy .container { display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:25px; }.privacy svg { width:40px;height:40px;color:var(--warning); }.privacy span { color:var(--warning);font-size:.56rem;font-weight:700;text-transform:uppercase; }.privacy h2 { margin:8px 0;font-family:var(--display);font-size:2.3rem;text-transform:uppercase; }.privacy p { max-width:700px;margin:0;color:#8e9797;font-size:.72rem;line-height:1.6; }
+@media(max-width:900px){.platforms{grid-template-columns:1fr}.process>.container>div:last-child{grid-template-columns:1fr 1fr}.process article:nth-child(2){border-right:1px solid var(--line)}.privacy .container{grid-template-columns:auto 1fr}.privacy .button{grid-column:1/-1;width:100%}}
+@media(max-width:620px){.rental-hero{min-height:auto;padding:140px 0 55px}.rental-copy>div{display:grid}.price-strip .container{grid-template-columns:1fr auto;gap:15px;padding-block:20px}.price-strip p{grid-column:1/-1;margin:0}.platforms article{grid-template-columns:110px 1fr}.section-heading{align-items:start;flex-direction:column;gap:12px}.process>.container>div:last-child{grid-template-columns:1fr}.process article{min-height:190px;border-right:1px solid var(--line)}.process h3{margin-top:40px}.privacy .container{grid-template-columns:1fr}.privacy svg{width:32px;height:32px}}
 </style>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const route = useRoute()
-const mode = computed<'player' | 'admin'>(() => route.path.startsWith('/organizacion') ? 'admin' : 'player')
+const mode = computed<'player' | 'admin'>(() => route.path.startsWith('/admin') ? 'admin' : 'player')
+const auth = useAuthStore()
 </script>
 
 <template>
@@ -8,8 +9,8 @@ const mode = computed<'player' | 'admin'>(() => route.path.startsWith('/organiza
     <DashboardSidebar :mode="mode" />
     <div class="dashboard-body">
       <header class="dashboard-header">
-        <div><span>{{ mode === 'admin' ? 'Centro de mando' : 'Área privada' }}</span><strong>{{ mode === 'admin' ? 'Estado operativo: estable' : 'Operador IOP-0640' }}</strong></div>
-        <div class="dashboard-header__actions"><button type="button" aria-label="Buscar"><UIcon name="i-lucide-search" /></button><button type="button" aria-label="Notificaciones"><UIcon name="i-lucide-bell" /><i /></button><NuxtLink to="/">Ver web pública <UIcon name="i-lucide-arrow-up-right" /></NuxtLink></div>
+        <div><span>{{ mode === 'admin' ? 'Organización' : 'Área privada' }}</span><strong>{{ mode === 'admin' ? 'Control operativo · Terradillos 2.0' : `Jugador · ${auth.user?.alias || 'IOP'}` }}</strong></div>
+        <div class="dashboard-header__actions"><NuxtLink to="/">Ver web pública <UIcon name="i-lucide-home" /></NuxtLink></div>
       </header>
       <slot />
     </div>
@@ -27,6 +28,7 @@ const mode = computed<'player' | 'admin'>(() => route.path.startsWith('/organiza
 .dashboard-header__actions button { position: relative; display: grid; width: 39px; height: 39px; place-items: center; border: 1px solid var(--line); background: #101618; color: #aab2b0; }
 .dashboard-header__actions button i { position: absolute; top: 8px; right: 8px; width: 5px; height: 5px; border-radius: 50%; background: var(--warning); }
 .dashboard-header__actions a { display: flex; min-height: 39px; align-items: center; gap: 8px; border: 1px solid var(--line); padding: 0 13px; color: #9fa7a6; font-size: .58rem; font-weight: 680; letter-spacing: .07em; text-transform: uppercase; }
+.dashboard-header__actions a svg { width: 16px; height: 16px; flex: none; }
 @media (max-width: 900px) { .dashboard-body { margin-left: 0; } .dashboard-header { padding-left: 78px; } }
 @media (max-width: 560px) { .dashboard-header > div:first-child { display: none; } .dashboard-header { justify-content: flex-end; padding-right: 14px; } .dashboard-header__actions a { width: 39px; justify-content: center; padding: 0; font-size: 0; } }
 </style>

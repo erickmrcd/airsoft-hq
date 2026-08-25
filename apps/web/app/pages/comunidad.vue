@@ -15,8 +15,7 @@ const resources = [
   { icon: 'i-lucide-shield-check', index: '02', title: 'Nuestro alquiler', copy: 'Packs completos para empezar con seguridad y asesoramiento.', to: '/alquiler' },
   { icon: 'i-lucide-book-open-check', index: '03', title: 'Normativa', copy: 'Potencias, distancias, conducta y protocolos comunes.', to: '/normativa' },
   { icon: 'i-lucide-library', index: '04', title: 'Campopedia', copy: 'Roles, terminología y procedimientos de una operación IOP.', to: '/normativa' },
-  { icon: 'i-lucide-shopping-bag', index: '05', title: 'Compras', copy: 'Merchandising, consumibles y equipamiento seleccionado.', to: '/tienda' },
-  { icon: 'i-lucide-headphones', index: '06', title: 'Contacto', copy: 'Habla con organización para clubes, campos y colaboraciones.', to: '#contacto' },
+  { icon: 'i-lucide-headphones', index: '05', title: 'Contacto', copy: 'Habla con organización para resolver cualquier duda.', to: '#contacto' },
 ]
 
 const values = [
@@ -54,8 +53,8 @@ const values = [
 
     <section id="campo" class="section field">
       <div class="container field__layout">
-        <div class="field__map grid-lines"><span class="field__north">N</span><div class="field__rings"><i /><i /><i /></div><div class="field__pin"><span><UIcon name="i-lucide-map-pin" /></span><strong>IOP FIELD</strong><small>40.9701° N / 5.6635° W</small></div><span class="field__sector">SECTOR SA-04<br>SALAMANCA</span></div>
-        <div class="field__copy"><span class="eyebrow">Base de operaciones</span><h2>El terreno también cuenta la historia.</h2><p>Nuestro campo principal combina dehesa, bosque y desnivel con estructuras tácticas en un entorno preparado para partidas de distintos formatos.</p><dl><div><dt>Ubicación</dt><dd>Sierra de Béjar, Salamanca</dd></div><div><dt>Acceso</dt><dd>Vehículo · Parking habilitado</dd></div><div><dt>Servicios</dt><dd>Zona segura · Crono · Recarga</dd></div></dl><a href="#" class="button button--ghost">Abrir en Maps <UIcon name="i-lucide-navigation" /></a></div>
+        <div class="field__map grid-lines"><span class="field__north">N</span><div class="field__rings"><i /><i /><i /></div><div class="field__pin"><span><UIcon name="i-lucide-map-pin" /></span><strong>TERRADILLOS 2.0</strong><small>40.8378518° N / 5.541386° W</small></div><span class="field__sector">TERRADILLOS<br>SALAMANCA</span></div>
+        <div class="field__copy"><span class="eyebrow">Campo principal</span><h2>Terradillos 2.0.</h2><p>El campo habitual de Iberian Ops Project combina bosque, claros y zonas de objetivo en un entorno preparado para partidas estándar y guionizadas.</p><dl><div><dt>Ubicación</dt><dd>37882 Terradillos, Salamanca</dd></div><div><dt>Acceso</dt><dd>Vehículo · Parking habilitado</dd></div><div><dt>Servicios</dt><dd>Zona segura · Crono · Recarga</dd></div></dl><a href="https://www.google.com/maps/place/37882+Terradillos,+Salamanca/@40.8550027,-5.555034,340m/data=!3m1!1e3!4m6!3m5!1s0xd3f3d428fda70d3:0xfec8f1975f2f9c0a!8m2!3d40.8378518!4d-5.541386" target="_blank" rel="noopener" class="button button--primary">Cómo llegar <UIcon name="i-lucide-navigation" /></a></div>
       </div>
     </section>
 

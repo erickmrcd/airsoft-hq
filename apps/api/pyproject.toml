@@ -5,6 +5,7 @@ description = "Technical API foundation for Airsoft HQ"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "aiosqlite>=0.21.0,<1.0.0",
     "alembic>=1.17.2,<2.0.0",
     "fastapi>=0.123.0,<1.0.0",
     "psycopg[binary]>=3.2.13,<4.0.0",
@@ -39,6 +40,7 @@ target-version = "py313"
 
 [tool.ruff.lint]
 select = ["ASYNC", "B", "E", "F", "I", "SIM", "UP"]
+ignore = ["E501"]
 
 [tool.ruff.format]
 quote-style = "double"

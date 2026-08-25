@@ -15,11 +15,10 @@ class Base(DeclarativeBase):
 
 
 settings = get_settings()
-engine = create_async_engine(
-    settings.database_url,
-    echo=settings.app_debug,
-    pool_pre_ping=True,
-)
+engine_kwargs: dict[str, object] = {"echo": settings.app_debug, "pool_pre_ping": True}
+if settings.database_url.startswith("sqlite"):
+    engine_kwargs["connect_args"] = {"check_same_thread": False}
+engine = create_async_engine(settings.database_url, **engine_kwargs)
 async_session_factory = async_sessionmaker(engine, expire_on_commit=False)
 
 
